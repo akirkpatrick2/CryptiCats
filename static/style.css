@@ -1,0 +1,673 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #fff8f2;
+    color: #252525;
+}
+
+
+/* NAVIGATION */
+
+nav {
+    background-color: #d98278;
+    padding: 18px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 25px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+
+/* HERO */
+
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 60px;
+
+    min-height: calc(100vh - 120px);
+
+    padding: 50px 10%;
+
+    background-color: #e28b80;
+}
+
+.hero-text {
+    max-width: 550px;
+}
+
+.hero h1 {
+    font-size: 60px;
+    margin-bottom: 5px;
+}
+
+.hero h2 {
+    font-size: 25px;
+    font-weight: normal;
+}
+
+.hero p {
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.hero img {
+    width: 400px;
+    max-width: 45%;
+    border-radius: 25px;
+}
+
+
+/* BUTTONS */
+
+.button {
+    display: inline-block;
+
+    background-color: #344c35;
+    color: white;
+
+    padding: 13px 22px;
+    margin-top: 10px;
+
+    border-radius: 10px;
+
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.button:hover {
+    background-color: #263b27;
+}
+
+
+/* PAGE CONTENT */
+
+.content {
+    max-width: 1000px;
+    margin: auto;
+    padding: 50px 25px;
+}
+
+.content h1 {
+    color: #344c35;
+}
+
+.content h2 {
+    color: #c86f66;
+}
+
+
+/* CARDS */
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    margin-top: 30px;
+}
+
+.card {
+    background-color: white;
+
+    border: 2px solid #e5c8bd;
+    border-radius: 15px;
+
+    padding: 25px;
+
+    width: 300px;
+
+    box-shadow: 0 4px 8px #dddddd;
+}
+
+.card h3 {
+    color: #344c35;
+}
+
+
+/* EXAMPLES */
+
+.example {
+    background-color: #eef2e7;
+
+    border-left: 6px solid #526b45;
+    border-radius: 10px;
+
+    padding: 20px;
+
+    margin: 25px 0;
+}
+
+
+/* CODE */
+
+pre {
+    background-color: #222222;
+    color: #eeeeee;
+
+    padding: 20px;
+
+    border-radius: 12px;
+
+    overflow-x: auto;
+}
+
+
+/* INPUTS */
+
+.runner {
+    background-color: #f5e5df;
+
+    padding: 25px;
+
+    border-radius: 15px;
+
+    margin-top: 30px;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+
+    border: 1px solid #999999;
+    border-radius: 7px;
+}
+
+button {
+    background-color: #344c35;
+    color: white;
+
+    border: none;
+    border-radius: 8px;
+
+    padding: 11px 18px;
+
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #263b27;
+}
+
+
+/* FOOTER */
+
+footer {
+    background-color: #344c35;
+    color: white;
+
+    text-align: center;
+
+    padding: 25px;
+    margin-top: 50px;
+}
+
+/* ============================================================
+   ADDED FOR THE "TRY IT YOURSELF" PAGES
+   ============================================================ */
+
+/* NAVIGATION: current section */
+
+nav {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+nav div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 8px;
+}
+
+nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+
+/* "Loading Python..." / "Python ready" inside the Try It box */
+#python-status {
+    margin-left: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+#python-status:empty {
+    display: none;
+}
+
+#python-status::before {
+    content: "\25CF  ";
+    color: #c86f66;
+}
+
+#python-status[data-state="ready"]::before {
+    color: #344c35;
+}
+
+#python-status[data-state="failed"]::before {
+    color: #7a1f1f;
+}
+
+:focus-visible {
+    outline: 3px solid #344c35;
+    outline-offset: 2px;
+}
+
+
+/* READING */
+
+.content p,
+.content li {
+    line-height: 1.6;
+    max-width: 800px;
+}
+
+.content h2 {
+    margin-top: 40px;
+}
+
+.content a {
+    color: #c86f66;
+}
+
+.content a.button {
+    color: white;
+}
+
+.content p code,
+.content li code {
+    background-color: #f5e5df;
+    padding: 2px 5px;
+    border-radius: 5px;
+}
+
+.crumbs {
+    margin: 0;
+}
+
+.crumbs a {
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.crumbs a:hover {
+    text-decoration: underline;
+}
+
+.math {
+    display: block;
+    max-width: 800px;
+    background-color: #eef2e7;
+    border-left: 6px solid #526b45;
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin: 20px 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 17px;
+    overflow-x: auto;
+}
+
+.example h3 {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+
+/* TRY IT YOURSELF */
+
+.runner-note {
+    margin-top: 0;
+    color: #555555;
+}
+
+.lab-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 18px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 160px;
+    font-weight: bold;
+}
+
+.field.wide {
+    flex-basis: 100%;
+}
+
+.field.narrow {
+    flex: 0 1 150px;
+}
+
+.field small {
+    font-weight: normal;
+    color: #555555;
+}
+
+.field input,
+.field textarea,
+.field select {
+    width: 100%;
+    margin: 5px 0 0;
+    padding: 10px;
+    border: 1px solid #999999;
+    border-radius: 7px;
+    background-color: white;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 15px;
+}
+
+.field textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.field input.updated,
+.field textarea.updated {
+    border-color: #526b45;
+    background-color: #eef2e7;
+}
+
+.lab-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex-basis: 100%;
+}
+
+.lab-buttons button {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+button.secondary {
+    background-color: white;
+    color: #344c35;
+    box-shadow: inset 0 0 0 2px #344c35;
+}
+
+button.secondary:hover {
+    background-color: #eef2e7;
+}
+
+button:disabled {
+    background-color: #8a958a;
+    cursor: wait;
+}
+
+pre.output {
+    margin: 18px 0 0;
+    min-height: 60px;
+    max-height: 450px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+pre.output.waiting {
+    color: #aaaaaa;
+}
+
+pre.source {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* colors for the Python code */
+.hljs-keyword, .hljs-built_in, .hljs-literal {
+    color: #f0a59c;
+}
+
+.hljs-string {
+    color: #f0c96a;
+}
+
+.hljs-number {
+    color: #b5d6a7;
+}
+
+.hljs-comment {
+    color: #9a9a9a;
+    font-style: italic;
+}
+
+.hljs-title {
+    color: #f5e5df;
+}
+
+
+/* TABLES AND PICTURES */
+
+.table-wrap {
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+table {
+    border-collapse: collapse;
+    background-color: white;
+}
+
+th, td {
+    border: 1px solid #e5c8bd;
+    padding: 6px 12px;
+    text-align: center;
+}
+
+th {
+    background-color: #f5e5df;
+}
+
+.mono {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+figure {
+    margin: 25px 0;
+    max-width: 700px;
+}
+
+figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background-color: white;
+    border-radius: 15px;
+    border: 2px solid #e5c8bd;
+}
+
+figcaption {
+    color: #555555;
+    margin-top: 8px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+
+/* PREVIOUS / NEXT BUTTONS */
+
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 50px;
+}
+
+/* cards: the button always sits at the bottom, so they line up */
+.card {
+    display: flex;
+    flex-direction: column;
+}
+
+.card .button {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
+/* flex boxes do not merge margins, so keep the old spacing */
+.card h3 {
+    margin-bottom: 0;
+}
+
+.card p {
+    margin-bottom: 20px;
+}
+
+
+/* ABOUT ME: cat photos */
+
+.cat-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin: 25px 0;
+}
+
+.cat-photos figure {
+    margin: 0;
+    width: 260px;
+    max-width: 100%;
+}
+
+.cat-photos img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 15px;
+    border: 2px solid #e5c8bd;
+}
+
+.cat-photos figcaption {
+    text-align: center;
+    font-weight: bold;
+    color: #344c35;
+}
+
+
+/* SMALL SCREENS */
+
+@media (max-width: 800px) {
+    nav {
+        padding: 15px 5%;
+    }
+
+    nav a {
+        margin-left: 0;
+        margin-right: 18px;
+    }
+
+    .hero {
+        flex-direction: column;
+        min-height: 0;
+        padding: 40px 6%;
+        gap: 30px;
+    }
+
+    .hero h1 {
+        font-size: 44px;
+    }
+
+    .hero img {
+        width: 300px;
+        max-width: 100%;
+    }
+
+    .card {
+        width: 100%;
+    }
+
+    .cat-photos {
+        gap: 12px;
+    }
+
+    .cat-photos figure {
+        width: calc(50% - 6px);
+    }
+}
+
+/* MY PYTHON CODE: one box per function that opens and closes */
+
+.code-note {
+    color: #555555;
+}
+
+details.code-fn {
+    margin: 10px 0;
+    background-color: white;
+    border: 2px solid #e5c8bd;
+    border-radius: 10px;
+}
+
+details.code-fn summary {
+    cursor: pointer;
+    padding: 12px 16px;
+    font-weight: bold;
+}
+
+details.code-fn summary code {
+    font-size: 16px;
+    margin-right: 10px;
+}
+
+details.code-fn pre {
+    margin: 0 12px 12px;
+}
+
+.tag {
+    display: inline-block;
+    font-size: 13px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    vertical-align: middle;
+}
+
+.tag.main {
+    background-color: #344c35;
+    color: white;
+}
+
+.tag.helper {
+    background-color: #f5e5df;
+    color: #a3524a;
+}
+
+.tag.constant {
+    background-color: #eef2e7;
+    color: #344c35;
+}
