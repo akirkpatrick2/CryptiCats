@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RSA Encryption | CryptiCats</title>
+    <meta name="description" content="RSA Encryption: explanation and runnable Python example. Primality tests, random primes, four factoring methods, RSA and an attack on RSA by factoring, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html" aria-current="page">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="rsa.html">🔑 RSA</a></p>
+
+    <h1>🔑 RSA Encryption</h1>
+
+<h2>🐾 What is it?</h2>
+<p>RSA (Rivest, Shamir and Adleman, 1977) was the first widely used public key cryptosystem. Anybody can encrypt with the public key,
+but only the person with the private key can decrypt. There is no secret to share beforehand.</p>
+<h2>🧶 Making the keys</h2>
+<ol>
+<li>Pick two big random primes p and q and multiply them: n = p &middot; q.</li>
+<li>Calculate &phi;(n) = (p &minus; 1)(q &minus; 1).</li>
+<li>Pick e with gcd(e, &phi;(n)) = 1. My code uses 65537, the usual choice.</li>
+<li>Calculate d = e<sup>&minus;1</sup> mod &phi;(n) with <code>findModInverse</code>.</li>
+</ol>
+<p>The public key is (n, e) and the private key is d. Then</p>
+<span class="math">encrypt: c = m<sup>e</sup> mod n&nbsp;&nbsp;&nbsp;&nbsp;decrypt: m = c<sup>d</sup> mod n</span>
+<h2>🐈 Why decryption works</h2>
+<p>Since e &middot; d &equiv; 1 (mod &phi;(n)), we can write e &middot; d = 1 + k&phi;(n). Then</p>
+<span class="math">c<sup>d</sup> = m<sup>ed</sup> = m &middot; (m<sup>&phi;(n)</sup>)<sup>k</sup> &equiv; m &middot; 1<sup>k</sup> = m (mod n)</span>
+<p>by Euler's theorem, when gcd(m, n) = 1. (It also works in the very unlikely case that m shares a factor with n, which you can check
+mod p and mod q separately with the Chinese remainder theorem.)</p>
+<h2>🐾 Why it is secure</h2>
+<p>To find d you need &phi;(n), and to find &phi;(n) you need p and q, which means factoring n. For a 2048-bit n nobody knows how to do
+that. Python integers can be as big as we want, so my code works for real key sizes without any extra library, and
+<code>fast_power</code> makes the huge powers fast.</p>
+<h2>🧶 Text and numbers</h2>
+<p>RSA encrypts numbers smaller than n. <code>text_to_numbers</code> cuts the text into blocks and reads every block as one big number
+in base 256 (one character is one digit). The blocks are short enough that every number is smaller than n.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: RSA">
+<p class="runner-note">This runs <code>rsa_generate_keys</code>, <code>rsa_encode</code> and <code>rsa_decode</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Message<input name="message" type="text" value="Cats have nine lives, but a bad key only has one." spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">Bits for p and q<small> (8 to 512)</small><input name="bits" type="text" inputmode="numeric" value="64" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Make keys, encrypt and decrypt</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+bits = int(inputs["bits"])
+message = inputs["message"]
+too_big = False
+for character in message:
+    if ord(character) > 255:
+        too_big = True
+if bits < 8 or bits > 512:
+    print("Use between 8 and 512 bits here.")
+elif message == "":
+    print("Type a message first.")
+elif too_big:
+    print("Please use only normal (ASCII) characters.")
+else:
+    n, e, d, p, q = rsa_generate_keys(bits)
+    print("p =", p)
+    print("q =", q)
+    print(f"n = p · q = {n}   ({len(str(n))} digits)")
+    print("phi(n) = (p - 1)(q - 1) =", (p - 1) * (q - 1))
+    print("e =", e)
+    print("d = e^-1 mod phi(n) =", d)
+    print()
+    print("Message as numbers:", text_to_numbers(message, n))
+    encrypted = rsa_encode(message, n, e)
+    print("Encrypted, c = m^e mod n:", encrypted)
+    print()
+    print("Decrypted, m = c^d mod n:", rsa_decode(encrypted, n, d))
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="rsa_generate_keys,text_to_numbers,numbers_to_text,rsa_encode,rsa_decode"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="rsa.html">&larr; RSA</a>
+        <a class="button" href="rsa-attack.html">Next: RSA Attack &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

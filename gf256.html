@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Field GF(28) | CryptiCats</title>
+    <meta name="description" content="The Field GF(28): explanation and runnable Python example. Simplified DES with four rounds, differential cryptanalysis of three rounds, GF(2^8) and AES-128, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html" aria-current="page">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="des.html">🔒 DES &amp; AES</a></p>
+
+    <h1>🧶 The Field GF(2<sup>8</sup>)</h1>
+
+<h2>🐾 What is it?</h2>
+<p>AES works on bytes, but not with normal arithmetic mod 256. Mod 256 is not a field: 2 has no inverse, for example, because 256 is
+even. Instead AES treats a byte b<sub>7</sub>b<sub>6</sub>&hellip;b<sub>0</sub> as a polynomial
+b<sub>7</sub>x<sup>7</sup> + &hellip; + b<sub>1</sub>x + b<sub>0</sub> whose coefficients are 0 or 1.</p>
+<ul>
+<li><strong>Adding</strong> two bytes adds the polynomials with the coefficients mod 2, and that is just XOR.</li>
+<li><strong>Multiplying</strong> multiplies the polynomials and then takes the remainder after dividing by
+m(x) = x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1 (0x11B), so that the result is a byte again.</li>
+</ul>
+<p>m(x) cannot be factored into smaller polynomials (it is irreducible), and that makes these 256 bytes a field called
+GF(2<sup>8</sup>): every byte except 0 has an inverse, just like the numbers mod a prime. The example in the AES standard is
+0x57 &middot; 0x83 = 0xC1.</p>
+<p>My <code>gf_multiply</code> goes through the bits of b. Whenever a bit is 1 it adds (XORs) the current a into the result, and in
+every step it multiplies a by x: shift left by one, and if a bit falls off the top, XOR with 0x1B (that is m(x) without the
+x<sup>8</sup>). For the inverse I use that the 255 nonzero bytes form a group under multiplication, so a<sup>255</sup> = 1 and
+therefore a<sup>254</sup> = a<sup>&minus;1</sup>.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: GF(2^8)">
+<p class="runner-note">This runs <code>gf_multiply</code> and <code>gf_inverse</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field narrow">a<small> (hex byte)</small><input name="a" type="text" value="57" spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">b<small> (hex byte)</small><input name="b" type="text" value="83" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Calculate</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+def parse_byte(text):
+    text = text.strip().lower()
+    if text.startswith("0x"):
+        text = text[2:]
+    value = int(text, 16)
+    if value > 255:
+        raise ValueError("a byte has to be between 00 and FF")
+    return value
+
+def polynomial(value):
+    terms = []
+    for power in range(7, -1, -1):
+        if (value >> power) & 1 == 1:
+            if power == 0:
+                terms.append("1")
+            elif power == 1:
+                terms.append("x")
+            else:
+                terms.append("x^" + str(power))
+    if len(terms) == 0:
+        return "0"
+    return " + ".join(terms)
+
+a = parse_byte(inputs["a"])
+b = parse_byte(inputs["b"])
+print(f"a = {a:02X} = {a:08b} = {polynomial(a)}")
+print(f"b = {b:02X} = {b:08b} = {polynomial(b)}")
+print()
+print(f"a + b = a XOR b = {a ^ b:02X} = {polynomial(a ^ b)}")
+product = gf_multiply(a, b)
+print(f"a · b = {product:02X} = {polynomial(product)}")
+print()
+if a != 0:
+    inverse = gf_inverse(a)
+    print(f"Inverse of a: {inverse:02X}   (check: a · {inverse:02X} = {gf_multiply(a, inverse):02X})")
+else:
+    print("0 has no inverse.")
+print(f"AES S-box of a: {AES_SBOX[a]:02X}")
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="gf_multiply,gf_power,gf_inverse"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="des.html">&larr; DES &amp; AES</a>
+        <a class="button" href="aes.html">Next: AES-128 &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

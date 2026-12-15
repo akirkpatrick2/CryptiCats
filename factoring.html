@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Factoring | CryptiCats</title>
+    <meta name="description" content="Factoring: explanation and runnable Python example. Primality tests, random primes, four factoring methods, RSA and an attack on RSA by factoring, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html" aria-current="page">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="rsa.html">🔑 RSA</a></p>
+
+    <h1>🧶 Factoring</h1>
+
+<h2>🐾 What is it?</h2>
+<p>If somebody can factor the RSA modulus n = p &middot; q, they can calculate the private key. Trial division is far too slow for
+that, so <code>factor(n, m)</code> has four smarter methods. Each one is fast in a different situation.</p>
+<h2>🧶 Fermat's method</h2>
+<p>If n = a<sup>2</sup> &minus; b<sup>2</sup>, then n = (a &minus; b)(a + b). So we start with a = &lceil;&radic;n&rceil; and count
+a up by one until a<sup>2</sup> &minus; n is a perfect square b<sup>2</sup>. If p and q are close to each other, a = (p + q) / 2 is
+close to &radic;n and this takes very few steps, even for huge numbers. That is why RSA primes must not be too close together. If they
+are far apart it takes far too long, and my code gives up after 100000 steps. <code>integer_sqrt</code> uses Newton's method, because
+normal square roots use floats and lose digits for big numbers.</p>
+<h2>🐈 Pollard rho</h2>
+<p>Take the sequence x<sub>k+1</sub> = x<sub>k</sub><sup>2</sup> + c (mod n). Looked at mod the hidden prime p, there are only p
+possible values, so by the birthday paradox the sequence starts repeating after about &radic;p steps. Its picture looks like the Greek
+letter &rho;: a tail and then a loop. Two values in the loop with x &equiv; y (mod p) mean that p divides x &minus; y, so
+gcd(x &minus; y, n) reveals p. To find the loop without storing everything, x moves one step and y moves two steps at a time
+(Floyd's tortoise and hare) until they meet. Finding a prime factor around 10<sup>9</sup> takes only about 30000 steps.</p>
+<h2>🐾 Pollard p &minus; 1</h2>
+<p>Suppose p &minus; 1 has only small prime factors (it is "smooth"). Then p &minus; 1 divides B! for some small B, and by Fermat's
+little theorem 2<sup>B!</sup> &equiv; 1 (mod p). So p divides 2<sup>B!</sup> &minus; 1, and gcd(2<sup>B!</sup> &minus; 1, n) gives
+us p. My code builds 2<sup>B!</sup> step by step (a = a<sup>j</sup> for j = 2, 3, 4, &hellip;) and checks the gcd every step. It is
+very fast when it works, but it only works for primes with a smooth p &minus; 1.</p>
+<h2>🧶 Lenstra's elliptic curve method</h2>
+<p>Lenstra's method (Section 21.3 in the book) is the p &minus; 1 idea with elliptic curves. An elliptic curve
+y<sup>2</sup> = x<sup>3</sup> + ax + b has a way to "add" two points: draw the line through them, take its third intersection with the
+curve, and mirror it. Adding needs the slope of the line, which means dividing mod n. If the number we divide by has a common factor
+with n, the division fails, and that common factor is exactly what we are looking for.</p>
+<p>The method picks a random curve and a random point P on it and computes 2P, 3!P, 4!P, &hellip; If the number of points on the curve
+mod p is smooth, then B!P becomes the "point at infinity" mod p, so somewhere a division by a multiple of p fails, and the gcd gives p.
+The big advantage over p &minus; 1: when one curve does not work, we just try another random curve, and every curve has a different
+number of points. My code tries up to 50 curves.</p>
+<p>In my tests, with the step limits used here, rho finds prime factors up to about 10<sup>9</sup> in under a second and Lenstra finds
+prime factors up to about 10<sup>8</sup> reliably.</p>
+
+<p>Some numbers to try: 1000036000099 = 1000003 &middot; 1000033 has two close factors, so Fermat finds it at once.
+1002244006723 = 1002241 &middot; 1000003 works with p &minus; 1 because 1002240 = 2<sup>8</sup> &middot; 3<sup>3</sup> &middot; 5
+&middot; 29 is smooth. 3000000021 = 3 &middot; 1000000007 has factors that are far apart, so Fermat gives up but rho finds it.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: factoring">
+<p class="runner-note">This runs <code>factor</code> and <code>factor_completely</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">n<input name="n" type="text" inputmode="numeric" value="1002244006723" spellcheck="false" autocomplete="off"></label>
+<label class="field">Method<select name="method"><option value="all" selected>All four, one after the other</option><option value="fermat">Fermat&#x27;s method</option><option value="rho">Pollard rho</option><option value="p-1">Pollard p - 1</option><option value="lenstra">Lenstra elliptic curve</option></select></label>
+<div class="lab-buttons"><button type="button" data-action="run">Factor n</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+import time
+n = int(inputs["n"])
+method = inputs["method"]
+if n < 4:
+    print("Please use a composite number of at least 4.")
+elif n > 10 ** 24:
+    print("Please use n below 10^24 here, bigger numbers can freeze the page for a long time.")
+elif is_prime(n):
+    print(n, "is prime (says Miller-Rabin), so there is nothing to factor.")
+else:
+    if method == "all":
+        methods = ["fermat", "rho", "p-1", "lenstra"]
+    else:
+        methods = [method]
+    for m in methods:
+        start = time.time()
+        result = factor(n, m)
+        seconds = time.time() - start
+        if result is None:
+            print(f"{m:8s} found no factor        ({seconds:.2f} seconds)")
+        else:
+            print(f"{m:8s} {n} = {result[0]} · {result[1]}   ({seconds:.2f} seconds)")
+    print()
+    print("All prime factors (with Pollard rho):", factor_completely(n, "rho"))
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="integer_sqrt,fermat_factor,pollard_rho,pollard_p_minus_1,ec_add,ec_multiply,lenstra_ecm,factor,factor_completely"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="rsa.html">&larr; RSA</a>
+        <a class="button" href="rsa-encryption.html">Next: RSA Encryption &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AES-128 | CryptiCats</title>
+    <meta name="description" content="AES-128: explanation and runnable Python example. Simplified DES with four rounds, differential cryptanalysis of three rounds, GF(2^8) and AES-128, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html" aria-current="page">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="des.html">🔒 DES &amp; AES</a></p>
+
+    <h1>🛡️ AES-128</h1>
+
+<h2>🐾 What is it?</h2>
+<p>AES (the Rijndael cipher by Joan Daemen and Vincent Rijmen) became the standard in 2001. AES-128 encrypts blocks of 16 bytes with a
+16-byte key in 10 rounds. Unlike DES it is not a Feistel network: every round changes the whole block. The 16 bytes are arranged in
+a 4 &times; 4 grid called the state, filled column by column.</p>
+<p>Before the first round the key is XORed into the state once. Then every round does these four steps in this order:</p>
+<ol>
+<li><strong>SubBytes:</strong> every byte b is replaced by S(b). The S-box takes the inverse of b in GF(2<sup>8</sup>) and then mixes
+its bits: XOR of b with b rotated by 1, 2, 3 and 4 bits, and then XOR 0x63. Taking inverses is very far from linear, and that
+protects AES against attacks like the differential attack above. My code calculates the S-box table from this rule instead of
+typing in all 256 numbers.</li>
+<li><strong>ShiftRows:</strong> row r of the grid is rotated r places to the left, so the four bytes of a column end up in four
+different columns.</li>
+<li><strong>MixColumns:</strong> every column is multiplied by a fixed 4 &times; 4 matrix with the entries 1, 2 and 3, using
+GF(2<sup>8</sup>) arithmetic. Changing one byte changes the whole column. (The last round skips this step.)</li>
+<li><strong>AddRoundKey:</strong> the state is XORed with the round key.</li>
+</ol>
+<p>ShiftRows and MixColumns together make sure that after two rounds every output byte depends on every input byte.</p>
+<p><strong>Key expansion:</strong> the 16-byte key is split into 4 words of 4 bytes, and 40 more words are made: every new word is the
+word four places back XOR the word just before it, and every fourth word first gets rotated, sent through the S-box and XORed with a
+round constant (1, 2, 4, 8, &hellip; calculated in GF(2<sup>8</sup>)). That gives 11 round keys of 16 bytes.</p>
+<p><strong>Decryption</strong> undoes the steps in the opposite order, with the inverse S-box, ShiftRows to the right, and the inverse
+matrix with the entries 9, 11, 13 and 14.</p>
+<p>I checked my AES against the examples in the official standard (FIPS 197): the key 000102&hellip;0F with the plaintext
+00112233&hellip;FF has to give 69C4E0D86A7B0430D8CDB78070B4C55A, and it does. It also gives the same results as OpenSSL for random
+keys. One note: if the text is longer than one block, <code>aes_encode</code> encrypts every block on its own (ECB mode). Equal
+blocks then give equal ciphertext blocks, so real programs use other modes like CBC or GCM.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: AES-128">
+<p class="runner-note">This runs <code>aes_encode</code> and <code>aes_decode</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Text<small> (hex, 32 characters per block)</small><input name="hex" type="text" value="00112233445566778899AABBCCDDEEFF" spellcheck="false" autocomplete="off"></label>
+<label class="field wide">Key<small> (hex, 32 characters)</small><input name="key" type="text" value="000102030405060708090A0B0C0D0E0F" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="encode">Encrypt</button><button type="button" data-action="decode" class="secondary">Decrypt</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="encode">
+text = inputs["hex"].replace(" ", "")
+key = inputs["key"].replace(" ", "")
+ok = True
+if not is_hex_string(key) or len(key) != 32:
+    print("The key has to be 32 hex characters (16 bytes).")
+    ok = False
+elif not is_hex_string(text) or len(text) % 32 != 0:
+    print("The text has to be hex, 32 characters (16 bytes) for every block.")
+    ok = False
+
+if ok:
+    round_keys = aes_key_expansion(hex_to_bytes(key))
+    print("Round key 0: ", bytes_to_hex(round_keys[0]))
+    print("Round key 1: ", bytes_to_hex(round_keys[1]))
+    print("Round key 10:", bytes_to_hex(round_keys[10]))
+    print()
+    encrypted = aes_encode(text, key)
+    print("Plaintext: ", text.upper())
+    print("Ciphertext:", encrypted)
+    new_inputs["hex"] = encrypted
+    print()
+    print("The ciphertext is now in the text box, press Decrypt to turn it back.")
+</script>
+<script type="text/python" data-action="decode">
+text = inputs["hex"].replace(" ", "")
+key = inputs["key"].replace(" ", "")
+ok = True
+if not is_hex_string(key) or len(key) != 32:
+    print("The key has to be 32 hex characters (16 bytes).")
+    ok = False
+elif not is_hex_string(text) or len(text) % 32 != 0:
+    print("The text has to be hex, 32 characters (16 bytes) for every block.")
+    ok = False
+
+if ok:
+    decrypted = aes_decode(text, key)
+    print("Ciphertext:", text.upper())
+    print("Decrypted: ", decrypted)
+    new_inputs["hex"] = decrypted
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="rotate_left_byte,make_aes_sbox,make_aes_inverse_sbox,aes_sub_bytes,aes_shift_rows,aes_inverse_shift_rows,aes_mix_columns,aes_add_round_key,aes_key_expansion,aes_encode_block,aes_decode_block,is_hex_string,hex_to_bytes,bytes_to_hex,aes_encode,aes_decode,AES_SBOX,AES_INVERSE_SBOX,AES_MIX,AES_INVERSE_MIX,HEX_DIGITS"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="des.html">&larr; DES &amp; AES</a>
+        <a class="button" href="rsa.html">Next: RSA &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

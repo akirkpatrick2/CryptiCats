@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Baby-step Giant-step | CryptiCats</title>
+    <meta name="description" content="Baby-step Giant-step: explanation and runnable Python example. Discrete logarithms, primitive roots, Diffie-Hellman key exchange, baby-step giant-step and ElGamal encryption, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html" aria-current="page">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="discrete-log.html">🤝 Diffie&ndash;Hellman &amp; ElGamal</a></p>
+
+    <h1>🔎 Baby-step Giant-step</h1>
+
+<h2>🐾 What is it?</h2>
+<p>How hard is the discrete logarithm really? Trying x = 1, 2, 3, &hellip; takes up to p steps. Shanks' baby-step giant-step method
+needs only about &radic;p steps by trading time for memory. Let m = &lceil;&radic;(p &minus; 1)&rceil; and write the unknown x as
+x = i&middot;m + j with 0 &le; i, j &lt; m.</p>
+<ul>
+<li><strong>Baby steps:</strong> compute g<sup>j</sup> for j = 0, &hellip;, m &minus; 1 and store them in a table (a Python dictionary
+from the value to j).</li>
+<li><strong>Giant steps:</strong> compute h &middot; g<sup>&minus;im</sup> for i = 0, 1, 2, &hellip; and look each one up in the table.
+When h &middot; g<sup>&minus;im</sup> = g<sup>j</sup>, then h = g<sup>im+j</sup>, so x = i&middot;m + j.</li>
+</ul>
+<p>For p around 10<sup>12</sup> that is about a million steps instead of a trillion. But for the 2048-bit primes used in practice,
+&radic;p is still a number with over 300 digits, so the attack is hopeless there, and that is exactly why Diffie&ndash;Hellman is
+safe with big primes. In the Diffie&ndash;Hellman box above, the random 31-bit prime is small enough that this attack breaks it in a
+fraction of a second.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: baby-step giant-step">
+<p class="runner-note">This runs <code>discrete_log</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field narrow">g<input name="g" type="text" inputmode="numeric" value="2" spellcheck="false" autocomplete="off"></label>
+<label class="field">h<input name="h" type="text" inputmode="numeric" value="770825" spellcheck="false" autocomplete="off"></label>
+<label class="field">Prime p<input name="p" type="text" inputmode="numeric" value="1000003" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Solve g^x = h (mod p)</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+import time
+g = int(inputs["g"])
+h = int(inputs["h"])
+p = int(inputs["p"])
+if p < 3 or p > 10 ** 12:
+    print("Use a prime p between 3 and 10^12 here.")
+elif not is_prime(p):
+    print(p, "is not a prime.")
+else:
+    m = integer_sqrt(p - 1) + 1
+    print(f"m = {m}, so at most {m} baby steps and {m} giant steps instead of up to {p - 1} tries")
+    print()
+    start = time.time()
+    x = discrete_log(g, h, p)
+    seconds = time.time() - start
+    if x is None:
+        print(f"There is no x with {g}^x = {h} (mod {p}).")
+    else:
+        print(f"x = {x}   ({seconds:.2f} seconds)")
+        print(f"Check: {g}^{x} mod {p} = {fast_power(g, x, p)}, which is h")
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="discrete_log"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="discrete-log.html">&larr; Diffie&ndash;Hellman &amp; ElGamal</a>
+        <a class="button" href="elgamal.html">Next: ElGamal &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

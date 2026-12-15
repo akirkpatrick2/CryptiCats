@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RSA | CryptiCats</title>
+    <meta name="description" content="Primality tests, random primes, four factoring methods, RSA and an attack on RSA by factoring, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html" aria-current="page">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <h1>🔑 RSA</h1>
+
+    <p>RSA's security rests on one fact: multiplying two big primes is easy, but splitting the product back into the primes seems to be very hard. This page has both sides: making big primes and using them for RSA, and the factoring methods that attack it.</p>
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>🐾 Primality Tests</h3>
+
+            <p>
+                Trial division, Fermat and Miller-Rabin, and random primes.
+            </p>
+
+            <a class="button" href="primality.html">
+                Learn Primality Tests
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🧶 Factoring</h3>
+
+            <p>
+                Fermat, Pollard rho, Pollard p &minus; 1 and Lenstra's elliptic curves.
+            </p>
+
+            <a class="button" href="factoring.html">
+                Learn Factoring
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🔑 RSA Encryption</h3>
+
+            <p>
+                Make keys, encrypt and decrypt with RSA.
+            </p>
+
+            <a class="button" href="rsa-encryption.html">
+                Learn RSA
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🔎 RSA Attack</h3>
+
+            <p>
+                Break small RSA keys by factoring n.
+            </p>
+
+            <a class="button" href="rsa-attack.html">
+                Learn the RSA Attack
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="pager">
+        <a class="button" href="des.html">&larr; DES &amp; AES</a>
+        <a class="button" href="discrete-log.html">Next: Diffie&ndash;Hellman &amp; ElGamal &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

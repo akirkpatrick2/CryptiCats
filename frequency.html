@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Frequency Analysis | CryptiCats</title>
+    <meta name="description" content="Frequency Analysis: explanation and runnable Python example. Affine and Vigenere ciphers, frequency analysis, attacks, ADFGX and a one-time pad with an LFSR, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html" aria-current="page">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="classical.html">🔐 Classical Cryptosystems</a></p>
+
+    <h1>📊 Frequency Analysis</h1>
+
+<h2>🐾 What is it?</h2>
+<p>English does not use all letters equally often. About 12.7% of the letters in normal English text are E, about 9.1% are T and
+8.2% are A, while J, Q, X and Z each make up well under 1%. A substitution cipher like the affine cipher only renames the
+letters, so the counts stay the same: the most common letter of the ciphertext is very likely an E in disguise.</p>
+<p>Counting letters is the first step of almost every attack on a classical cipher. <code>frequency(text)</code> skips everything
+that is not a letter and returns a dictionary with how often each letter appears. The box below also turns the counts into a small
+bar chart.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: frequency analysis">
+<p class="runner-note">This runs <code>frequency</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Text<textarea name="text" rows="4" spellcheck="false">Cats sleep for most of the day, and when they are awake they like to climb on shelves, chase small things that move and knock cups off the table just to see what happens.</textarea></label>
+<div class="lab-buttons"><button type="button" data-action="count">Count the letters</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="count">
+counts = frequency(inputs["text"])
+total = 0
+for letter in counts:
+    total = total + counts[letter]
+if total == 0:
+    print("Type some text with letters in it.")
+else:
+    print("Letters counted:", total)
+    print()
+    # list the letters, most common first (ties stay in ABC order)
+    letters = []
+    for letter in counts:
+        letters.append(letter)
+    letters.sort()
+    for i in range(len(letters)):
+        for j in range(len(letters) - 1 - i):
+            if counts[letters[j]] < counts[letters[j + 1]]:
+                temp = letters[j]
+                letters[j] = letters[j + 1]
+                letters[j + 1] = temp
+    biggest = counts[letters[0]]
+    for letter in letters:
+        percent = 100 * counts[letter] / total
+        bar = "█" * max(1, round(30 * counts[letter] / biggest))
+        print(f"{letter}  {counts[letter]:4d}  {percent:5.1f}%  {bar}")
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="frequency"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="classical.html">&larr; Classical Cryptosystems</a>
+        <a class="button" href="affine-attack.html">Next: Affine Attack &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

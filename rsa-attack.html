@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RSA Attack | CryptiCats</title>
+    <meta name="description" content="RSA Attack: explanation and runnable Python example. Primality tests, random primes, four factoring methods, RSA and an attack on RSA by factoring, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html" aria-current="page">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="rsa.html">🔑 RSA</a></p>
+
+    <h1>🔎 RSA Attack</h1>
+
+<h2>🐾 What is it?</h2>
+<p>The attacker only sees the public key (n, e) and the encrypted message. <code>rsa_factor_attack</code> runs the factoring methods
+one after the other. As soon as one of them finds p and q, it calculates &phi;(n) = (p &minus; 1)(q &minus; 1) and
+d = e<sup>&minus;1</sup> mod &phi;(n), exactly like the owner of the key did, and can read everything. With small primes that is easy.
+Every extra bit in p and q makes the factoring methods slower, and real keys use primes with 1024 bits or more, far out of reach.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: RSA attack">
+<p class="runner-note">This runs <code>rsa_factor_attack</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Secret message<input name="message" type="text" value="meow" spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">Bits for p and q<small> (8 to 30)</small><input name="bits" type="text" inputmode="numeric" value="24" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Make a key and break it</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+bits = int(inputs["bits"])
+message = inputs["message"]
+too_big = False
+for character in message:
+    if ord(character) > 255:
+        too_big = True
+if bits < 8 or bits > 30:
+    print("Use between 8 and 30 bits here, bigger keys take too long to factor in the browser.")
+elif message == "":
+    print("Type a message first.")
+elif too_big:
+    print("Please use only normal (ASCII) characters.")
+else:
+    n, e, d, p, q = rsa_generate_keys(bits)
+    encrypted = rsa_encode(message, n, e)
+    print("The attacker sees:")
+    print("  n =", n)
+    print("  e =", e)
+    print("  encrypted message:", encrypted)
+    print()
+    result = rsa_factor_attack(n, e)
+    if result is None:
+        print("None of the factoring methods found p and q.")
+    else:
+        print(f"Factored: n = {result[0]} · {result[1]}")
+        print("Calculated d =", result[2], "  (the real d is", str(d) + ")")
+        print("Decrypted:", rsa_decode(encrypted, n, result[2]))
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="rsa_factor_attack"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="rsa.html">&larr; RSA</a>
+        <a class="button" href="discrete-log.html">Next: Diffie&ndash;Hellman &amp; ElGamal &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

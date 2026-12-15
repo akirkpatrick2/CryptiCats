@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ElGamal | CryptiCats</title>
+    <meta name="description" content="ElGamal: explanation and runnable Python example. Discrete logarithms, primitive roots, Diffie-Hellman key exchange, baby-step giant-step and ElGamal encryption, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html" aria-current="page">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="discrete-log.html">🤝 Diffie&ndash;Hellman &amp; ElGamal</a></p>
+
+    <h1>✉️ ElGamal</h1>
+
+<h2>🐾 What is it?</h2>
+<p>ElGamal (1985) turns the Diffie&ndash;Hellman idea into public key encryption, so it does the same job as RSA but its security comes
+from discrete logarithms instead of factoring.</p>
+<p><strong>Keys:</strong> Bob picks a prime p, a primitive root g and a secret number a, and publishes &beta; = g<sup>a</sup> mod p.
+The public key is (p, g, &beta;), and a is the private key.</p>
+<p><strong>Encrypting</strong> a message m &lt; p: Alice picks a new random k for every message and sends the pair</p>
+<span class="math">c<sub>1</sub> = g<sup>k</sup> mod p&nbsp;&nbsp;&nbsp;&nbsp;c<sub>2</sub> = m &middot; &beta;<sup>k</sup> mod p</span>
+<p><strong>Decrypting:</strong> Bob computes c<sub>1</sub><sup>a</sup> = g<sup>ka</sup> = &beta;<sup>k</sup>, which is the mask that
+Alice multiplied the message with, and divides it away:</p>
+<span class="math">m = c<sub>2</sub> &middot; (c<sub>1</sub><sup>a</sup>)<sup>&minus;1</sup> mod p</span>
+<p>So &beta;<sup>k</sup> is really a Diffie&ndash;Hellman shared secret between Bob's a and Alice's one-time k. Because k is new every
+time, encrypting the same message twice gives different ciphertexts, which RSA as I implemented it does not do. The price is that the
+ciphertext is twice as long as the message. k must never be used twice: if two messages share k, then
+c<sub>2</sub>/c<sub>2</sub>' = m/m', and knowing one message gives away the other.</p>
+<p>Text is turned into numbers below p the same way as for RSA. The second button also plays the attacker: it gets a back from
+&beta; with baby-step giant-step and decrypts the message without being given the private key.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: ElGamal">
+<p class="runner-note">This runs <code>elgamal_generate_keys</code>, <code>elgamal_encode</code> and <code>elgamal_decode</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Message<input name="message" type="text" value="Meow! This is ElGamal." spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">Bits for p<small> (9 to 40)</small><input name="bits" type="text" inputmode="numeric" value="32" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Make keys, encrypt and decrypt</button><button type="button" data-action="attack" class="secondary">Encrypt and break it</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+bits = int(inputs["bits"])
+message = inputs["message"]
+too_big = False
+for character in message:
+    if ord(character) > 255:
+        too_big = True
+ok = True
+if message == "":
+    print("Type a message first.")
+    ok = False
+elif too_big:
+    print("Please use only normal (ASCII) characters.")
+    ok = False
+
+if ok and (bits < 9 or bits > 40):
+    print("Use between 9 and 40 bits here.")
+elif ok:
+    p = random_prime(bits)
+    g = find_primitive_root(p)
+    a, beta = elgamal_generate_keys(p, g)
+    print(f"Public key:  p = {p}, g = {g}, beta = g^a mod p = {beta}")
+    print(f"Private key: a = {a}")
+    print()
+    print("Message as numbers:", text_to_numbers(message, p))
+    encrypted = elgamal_encode(message, p, g, beta)
+    print("Encrypted pairs [c1, c2]:", encrypted)
+    print()
+    print("Decrypted:", elgamal_decode(encrypted, p, a))
+    print()
+    print("Encrypting the same message again gives other pairs:")
+    print(elgamal_encode(message, p, g, beta))
+</script>
+<script type="text/python" data-action="attack">
+bits = int(inputs["bits"])
+message = inputs["message"]
+too_big = False
+for character in message:
+    if ord(character) > 255:
+        too_big = True
+ok = True
+if message == "":
+    print("Type a message first.")
+    ok = False
+elif too_big:
+    print("Please use only normal (ASCII) characters.")
+    ok = False
+
+if ok and (bits < 9 or bits > 32):
+    print("Use between 9 and 32 bits for the attack, otherwise the table gets too big for the browser.")
+elif ok:
+    p = random_prime(bits)
+    g = find_primitive_root(p)
+    a, beta = elgamal_generate_keys(p, g)
+    encrypted = elgamal_encode(message, p, g, beta)
+    print(f"The attacker sees p = {p}, g = {g}, beta = {beta}")
+    print("and the encrypted pairs", encrypted)
+    print()
+    stolen = discrete_log(g, beta, p)
+    print("Baby-step giant-step finds a =", stolen, "  (the real a is", str(a) + ")")
+    print("Decrypted by the attacker:", elgamal_decode(encrypted, p, stolen))
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="elgamal_generate_keys,elgamal_encode,elgamal_decode"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="discrete-log.html">&larr; Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

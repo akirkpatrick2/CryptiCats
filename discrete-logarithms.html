@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Discrete Logarithms | CryptiCats</title>
+    <meta name="description" content="Discrete Logarithms: explanation and runnable Python example. Discrete logarithms, primitive roots, Diffie-Hellman key exchange, baby-step giant-step and ElGamal encryption, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html" aria-current="page">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="discrete-log.html">🤝 Diffie&ndash;Hellman &amp; ElGamal</a></p>
+
+    <h1>🐈 Discrete Logarithms</h1>
+
+<h2>🐾 What is it?</h2>
+<p>Take a prime p and a primitive root g mod p. Then the powers g<sup>1</sup>, g<sup>2</sup>, &hellip;, g<sup>p&minus;1</sup> run
+through all the numbers 1 to p &minus; 1 in a scrambled order. Going forward is easy: given x, <code>fast_power</code> computes
+h = g<sup>x</sup> mod p in a few hundred multiplications even for huge numbers. Going backwards, finding x when you only know h, is
+the <em>discrete logarithm problem</em>, and for big p nobody knows a fast way to do it. Both of my topics are built on this one-way
+street.</p>
+<p>To find a primitive root, <code>find_primitive_root(p)</code> uses a shortcut instead of listing all powers. The order of g always
+divides p &minus; 1. If it were smaller than p &minus; 1, it would divide (p &minus; 1)/q for one of the primes q that divide
+p &minus; 1, and then g<sup>(p&minus;1)/q</sup> would be 1. So g is a primitive root exactly when g<sup>(p&minus;1)/q</sup> &ne; 1
+for every prime q dividing p &minus; 1. My code tries g = 2, 3, 4, &hellip; until one passes.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: primitive root of a prime">
+<p class="runner-note">This runs <code>find_primitive_root</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field">Prime p<input name="p" type="text" inputmode="numeric" value="1000003" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Find a primitive root</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+p = int(inputs["p"])
+if p < 3 or p > 10 ** 12:
+    print("Use a prime between 3 and 10^12 here.")
+elif not is_prime(p):
+    print(p, "is not a prime.")
+else:
+    factors = distinct_prime_factors(p - 1)
+    print(f"p - 1 = {p - 1}, its prime factors are {factors}")
+    g = find_primitive_root(p)
+    print("Smallest primitive root: g =", g)
+    print()
+    for q in factors:
+        print(f"  {g}^(({p} - 1) / {q}) mod {p} = {fast_power(g, (p - 1) // q, p)}   (not 1)")
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="distinct_prime_factors,find_primitive_root"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="discrete-log.html">&larr; Diffie&ndash;Hellman &amp; ElGamal</a>
+        <a class="button" href="diffie-hellman.html">Next: Diffie&ndash;Hellman &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

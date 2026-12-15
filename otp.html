@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>One-Time Pad / LFSR | CryptiCats</title>
+    <meta name="description" content="One-Time Pad / LFSR: explanation and runnable Python example. Affine and Vigenere ciphers, frequency analysis, attacks, ADFGX and a one-time pad with an LFSR, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html" aria-current="page">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="classical.html">🔐 Classical Cryptosystems</a></p>
+
+    <h1>🧶 One-Time Pad / LFSR</h1>
+
+<h2>🐾 What is it?</h2>
+<p>A one-time pad XORs the bits of the message with a key of random bits that is just as long as the message and is used only once.
+To decrypt you XOR with the same key again, because (m &oplus; k) &oplus; k = m. If the key is truly random, every possible
+plaintext of that length is equally likely, so the ciphertext tells an attacker nothing at all. This is called perfect secrecy.
+The problem is practical: both sides need the same huge random key, and they can never use it twice.</p>
+<p>A linear feedback shift register (LFSR) makes a long stream of key bits from a short seed. Mine has 8 cells that start with the 8
+seed bits. In every step it outputs the bit in cell 8 as the next key bit, computes a new bit as the XOR of cells 1, 3, 4 and 8, moves
+everything one cell to the right and puts the new bit into cell 1.</p>
+<figure><svg viewBox="0 0 600 190" role="img" aria-labelledby="lfsr-title"><title id="lfsr-title">An 8 cell shift register. Cells 1, 3, 4 and 8 are XORed into a new bit that goes into cell 1, everything moves one cell right, and cell 8 is the key bit.</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#252525"/></marker></defs><g font-family="Arial, sans-serif" font-size="16" fill="#252525"><rect x="40" y="40" width="50" height="44" rx="5" fill="#f5e5df" stroke="#c86f66" stroke-width="2"/><text x="65" y="68" text-anchor="middle">1</text><line x1="65" y1="84" x2="65" y2="140" stroke="#c86f66" stroke-width="2"/><rect x="96" y="40" width="50" height="44" rx="5" fill="#ffffff" stroke="#252525" stroke-width="2"/><text x="121" y="68" text-anchor="middle">2</text><rect x="152" y="40" width="50" height="44" rx="5" fill="#f5e5df" stroke="#c86f66" stroke-width="2"/><text x="177" y="68" text-anchor="middle">3</text><line x1="177" y1="84" x2="177" y2="140" stroke="#c86f66" stroke-width="2"/><rect x="208" y="40" width="50" height="44" rx="5" fill="#f5e5df" stroke="#c86f66" stroke-width="2"/><text x="233" y="68" text-anchor="middle">4</text><line x1="233" y1="84" x2="233" y2="140" stroke="#c86f66" stroke-width="2"/><rect x="264" y="40" width="50" height="44" rx="5" fill="#ffffff" stroke="#252525" stroke-width="2"/><text x="289" y="68" text-anchor="middle">5</text><rect x="320" y="40" width="50" height="44" rx="5" fill="#ffffff" stroke="#252525" stroke-width="2"/><text x="345" y="68" text-anchor="middle">6</text><rect x="376" y="40" width="50" height="44" rx="5" fill="#ffffff" stroke="#252525" stroke-width="2"/><text x="401" y="68" text-anchor="middle">7</text><rect x="432" y="40" width="50" height="44" rx="5" fill="#f5e5df" stroke="#c86f66" stroke-width="2"/><text x="457" y="68" text-anchor="middle">8</text><line x1="457" y1="84" x2="457" y2="140" stroke="#c86f66" stroke-width="2"/><line x1="65" y1="140" x2="457" y2="140" stroke="#c86f66" stroke-width="2"/><line x1="65" y1="140" x2="20" y2="140" stroke="#c86f66" stroke-width="2"/><line x1="20" y1="140" x2="20" y2="62" stroke="#c86f66" stroke-width="2"/><line x1="20" y1="62" x2="37" y2="62" stroke="#c86f66" stroke-width="2" marker-end="url(#arrow)"/><text x="250" y="168" text-anchor="middle" font-size="15">new bit = cell 1 XOR cell 3 XOR cell 4 XOR cell 8</text><line x1="482" y1="62" x2="560" y2="62" stroke="#252525" stroke-width="2" marker-end="url(#arrow)"/><text x="520" y="30" text-anchor="middle" font-size="15">key bit</text><text x="250" y="24" text-anchor="middle" font-size="15">every step: shift one cell to the right</text></g></svg>
+<figcaption>The 8 cell LFSR from <code>lfsr_bits</code>. The highlighted cells are the ones that are XORed together.</figcaption>
+</figure>
+<p>The message is turned into bits (8 bits per character), XORed with the LFSR bits, and decrypting does exactly the same thing again.</p>
+<p>This is not a real one-time pad. The key bits are not random, they come from only 8 seed bits. An 8 bit register can produce at
+most 255 bits before it repeats, and with my choice of cells it is even worse: I checked all 255 possible seeds and the key always
+repeats after 51 bits. A key that repeats is exactly the weakness of the Vigen&egrave;re cipher again. LFSRs are also linear, so a
+little known plaintext is enough to work out the whole register. Still, it shows the idea of a stream cipher.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: one-time pad with an LFSR">
+<p class="runner-note">This runs <code>otp_encode</code>, <code>otp_decode</code> and <code>lfsr_bits</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Message<input name="text" type="text" value="meow meow" spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">Seed<small> (8 bits)</small><input name="seed" type="text" value="10110010" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Encrypt and decrypt</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+text = inputs["text"]
+seed_text = inputs["seed"].replace(" ", "")
+too_big = False
+for character in text:
+    if ord(character) > 255:
+        too_big = True
+if not is_bit_string(seed_text, 8):
+    print("The seed has to be exactly 8 bits, like 10110010.")
+elif "1" not in seed_text:
+    print("The seed can not be all zeros, then every key bit would be 0.")
+elif text == "":
+    print("Type a message first.")
+elif too_big:
+    print("Please use only normal (ASCII) characters.")
+else:
+    seed = []
+    for bit in seed_text:
+        seed.append(int(bit))
+    message_bits = text_to_bits(text)
+    key_bits = lfsr_bits(seed, len(message_bits))
+    encrypted = otp_encode(text, seed)
+
+    def show(bits):
+        groups = []
+        for i in range(0, len(bits), 8):
+            group = ""
+            for bit in bits[i:i + 8]:
+                group += str(bit)
+            groups.append(group)
+        return " ".join(groups)
+
+    print("Message bits:", show(message_bits))
+    print("LFSR key:    ", show(key_bits))
+    print("Encrypted:   ", show(encrypted))
+    print()
+    print("Decrypting it again:", otp_decode(encrypted, seed))
+
+    # count the steps until the register is back at the seed
+    state = seed[:]
+    period = 0
+    while True:
+        new_bit = state[0] ^ state[2] ^ state[3] ^ state[7]
+        state = [new_bit] + state[:-1]
+        period = period + 1
+        if state == seed:
+            break
+    print()
+    print("The register is back at the seed after", period, "steps, so the key repeats every", period, "bits.")
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="lfsr_bits,text_to_bits,bits_to_text,xor_bits,otp_encode,otp_decode"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="classical.html">&larr; Classical Cryptosystems</a>
+        <a class="button" href="number-theory.html">Next: Basic Number Theory &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

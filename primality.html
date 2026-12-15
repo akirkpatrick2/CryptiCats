@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Primality Tests | CryptiCats</title>
+    <meta name="description" content="Primality Tests: explanation and runnable Python example. Primality tests, random primes, four factoring methods, RSA and an attack on RSA by factoring, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html" aria-current="page">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="rsa.html">🔑 RSA</a></p>
+
+    <h1>🐾 Primality Tests</h1>
+
+<h2>🐾 What is it?</h2>
+<p>RSA needs big random primes, so the first job is to decide quickly whether a number is prime. We looked at three tests in class,
+and <code>is_prime(n, method)</code> can use each of them. All three first check the primes up to 37, which throws out most
+composite numbers right away.</p>
+<h2>🧶 Trial division</h2>
+<p>If n = a &middot; b with both factors bigger than 1, then one of them is at most &radic;n. So it is enough to try every d from 2 up to
+&radic;n. This is always right, but for a number with 30 digits it would need about 10<sup>15</sup> divisions, which is hopeless. My
+<code>trial_division_test</code> is meant for numbers up to about 10<sup>12</sup>.</p>
+<h2>🐈 Fermat test</h2>
+<p>By Fermat's little theorem a<sup>n&minus;1</sup> &equiv; 1 (mod n) for every a when n is prime. So if we find an a where this
+fails, n is definitely composite, and a is called a witness. If 20 random bases a all pass, n is <em>probably</em> prime. The problem
+is the Carmichael numbers, like 561 = 3 &middot; 11 &middot; 17 or 100264053529 = 2557 &middot; 5113 &middot; 7669: they are composite but
+pass the test for every a that has no common factor with them. Try the second one in the box.</p>
+<h2>🐾 Miller&ndash;Rabin</h2>
+<p>Miller&ndash;Rabin fixes this by looking more closely. Write n &minus; 1 = 2<sup>s</sup> &middot; d with d odd, and look at the list</p>
+<span class="math">a<sup>d</sup>, a<sup>2d</sup>, a<sup>4d</sup>, &hellip;, a<sup>2<sup>s</sup>d</sup> = a<sup>n&minus;1</sup> (mod n)</span>
+<p>Each number is the square of the one before. If n is prime, the only numbers whose square is 1 are 1 and &minus;1, so the list
+either starts with 1 or has &minus;1 (that is, n &minus; 1) somewhere before it turns into 1. If neither happens, n is composite.
+For a composite n at most a quarter of all bases can fool this test, so with 20 random bases the chance of a wrong answer is
+below 4<sup>&minus;20</sup>, about one in a trillion.</p>
+<h2>🧶 Random primes</h2>
+<p><code>random_prime(b)</code> picks random odd numbers between 2<sup>b</sup> &minus; 1 and 2<sup>b+1</sup> &minus; 1 until
+Miller&ndash;Rabin says one is prime. By the prime number theorem about 1 in every ln(N) numbers around N is a prime, so for 512-bit
+numbers it takes a couple of hundred tries at most, which is very fast.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: primality tests">
+<p class="runner-note">This runs <code>is_prime</code> and <code>random_prime</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">n<input name="n" type="text" inputmode="numeric" value="100264053529" spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">b for random_prime<input name="bits" type="text" inputmode="numeric" value="64" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="test">Test n</button><button type="button" data-action="random" class="secondary">Make a random prime</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="test">
+n = int(inputs["n"])
+if n > 10 ** 300:
+    print("Please use a number with at most 300 digits here.")
+else:
+    print("n =", n)
+    print()
+    if n > 10 ** 12:
+        print("Trial division: skipped, it would take far too long for a number this big")
+    else:
+        print("Trial division:", is_prime(n, "trial"))
+    print("Fermat test:   ", is_prime(n, "fermat"))
+    print("Miller-Rabin:  ", is_prime(n, "miller"))
+</script>
+<script type="text/python" data-action="random">
+b = int(inputs["bits"])
+if b < 1 or b > 512:
+    print("Use b between 1 and 512 here.")
+else:
+    p = random_prime(b)
+    print(f"random_prime({b}) = {p}")
+    print(f"It has {len(str(p))} digits.")
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="trial_division_test,fermat_test,miller_rabin_test,is_prime,random_prime,SMALL_PRIMES"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="rsa.html">&larr; RSA</a>
+        <a class="button" href="factoring.html">Next: Factoring &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

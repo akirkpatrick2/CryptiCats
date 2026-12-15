@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Affine Cipher | CryptiCats</title>
+    <meta name="description" content="Affine Cipher: explanation and runnable Python example. Affine and Vigenere ciphers, frequency analysis, attacks, ADFGX and a one-time pad with an LFSR, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html" aria-current="page">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="classical.html">🔐 Classical Cryptosystems</a></p>
+
+    <h1>🐱 Affine Cipher</h1>
+
+
+    <h2>🐾 What is it?</h2>
+
+    <p>
+        The Affine Cipher is a substitution cipher.
+        Each letter is changed into a number from
+        0 to 25 and then put through a mathematical
+        formula.
+    </p>
+
+    <p>A = 0, B = 1, and so on up to Z = 25. With a = 1 the formula is just a Caesar cipher that shifts every letter by b.</p>
+
+
+    <h2>🧶 Encryption Formula</h2>
+
+    <div class="example">
+
+        <h3>
+            E(x) = (ax + b) mod 26
+        </h3>
+
+        <p>
+            x = original letter
+        </p>
+
+        <p>
+            a = multiplication key
+        </p>
+
+        <p>
+            b = shift key
+        </p>
+
+    </div>
+
+
+    <h2>🔓 Decryption Formula</h2>
+
+    <div class="example">
+
+        <h3>
+            D(y) = a<sup>&minus;1</sup>(y &minus; b) mod 26
+        </h3>
+
+        <p>
+            a<sup>&minus;1</sup> = the inverse of a mod 26, so that a &middot; a<sup>&minus;1</sup> &equiv; 1 (mod 26)
+        </p>
+
+    </div>
+
+    <p>That inverse only exists when gcd(a, 26) = 1, so a has to be one of 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23 or 25.
+    Together with the 26 choices for b there are only 12 &middot; 26 = 312 keys, which is why the
+    <a href="affine-attack.html">affine attack</a> can simply try all of them.</p>
+
+    <p>In my code, <code>clean_text</code> first removes everything that is not a letter and makes the text upper case.
+    <code>affine_encode</code> returns <code>None</code> when gcd(a, 26) &ne; 1, and <code>affine_decode</code> gets
+    a<sup>&minus;1</sup> from <code>findModInverse</code> (see <a href="inverse.html">Modular Inverse</a>).</p>
+
+
+    <h2>🐈 Example</h2>
+
+    <div class="example">
+
+        <p>
+            Suppose we encrypt H using:
+        </p>
+
+        <p>
+            a = 5
+            <br>
+            b = 8
+        </p>
+
+        <p>
+            H = 7
+        </p>
+
+        <p>
+            E(7) = (5 &times; 7 + 8) mod 26
+        </p>
+
+        <p>
+            E(7) = 17
+        </p>
+
+        <p>
+            <strong>17 = R</strong>
+        </p>
+
+    </div>
+
+    <p>Doing the same for every letter turns HELLO into RCLLA.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: affine cipher">
+<p class="runner-note">This runs <code>affine_encode</code> and <code>affine_decode</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Text<textarea name="text" rows="2" spellcheck="false">Meet me at noon!</textarea></label>
+<label class="field narrow">a<input name="a" type="text" inputmode="numeric" value="5" spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">b<input name="b" type="text" inputmode="numeric" value="8" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="encode">Encrypt</button><button type="button" data-action="decode" class="secondary">Decrypt</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="encode">
+text = inputs["text"]
+a = int(inputs["a"])
+b = int(inputs["b"])
+ok = True
+if clean_text(text) == "":
+    print("Type some letters first.")
+    ok = False
+elif gcd(a, 26) != 1:
+    print("a =", a, "has no inverse mod 26, so it can not be a key.")
+    print("Use one of 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25.")
+    ok = False
+
+if ok:
+    encrypted = affine_encode(text, a, b)
+    print("Plaintext: ", clean_text(text))
+    print("Encrypted: ", encrypted)
+    new_inputs["text"] = encrypted
+    print()
+    print("The ciphertext is now in the text box, press Decrypt to turn it back.")
+</script>
+<script type="text/python" data-action="decode">
+text = inputs["text"]
+a = int(inputs["a"])
+b = int(inputs["b"])
+ok = True
+if clean_text(text) == "":
+    print("Type some letters first.")
+    ok = False
+elif gcd(a, 26) != 1:
+    print("a =", a, "has no inverse mod 26, so it can not be a key.")
+    print("Use one of 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25.")
+    ok = False
+
+if ok:
+    decrypted = affine_decode(text, a, b)
+    print("Ciphertext:", clean_text(text))
+    print("Decrypted: ", decrypted)
+    new_inputs["text"] = decrypted
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="clean_text,affine_encode,affine_decode"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="classical.html">&larr; Classical Cryptosystems</a>
+        <a class="button" href="vigenere.html">Next: Vigen&egrave;re Cipher &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

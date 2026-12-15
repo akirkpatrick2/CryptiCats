@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vigenere Attack | CryptiCats</title>
+    <meta name="description" content="Vigenere Attack: explanation and runnable Python example. Affine and Vigenere ciphers, frequency analysis, attacks, ADFGX and a one-time pad with an LFSR, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html" aria-current="page">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="classical.html">🔐 Classical Cryptosystems</a></p>
+
+    <h1>🔎 Vigen&egrave;re Attack</h1>
+
+<h2>🐾 What is it?</h2>
+<p>The attack has two steps: first find the length of the key, then find each key letter.</p>
+<h2>🧶 Step 1: the key length</h2>
+<p>The <em>index of coincidence</em> (IC) of a text is the chance that two letters picked at random from it are the same.
+If the text has N letters and letter i appears n<sub>i</sub> times, then</p>
+<span class="math">IC = &Sigma; n<sub>i</sub>(n<sub>i</sub> &minus; 1) / (N(N &minus; 1))</span>
+<p>For English the IC is about 0.066, because some letters are much more common than others. For random letters it is only
+about 1/26 &asymp; 0.038. Now guess a key length L and split the ciphertext into L groups: every L-th letter, starting at
+position 1, 2, &hellip;, L. If L is right, all letters in a group were shifted by the same key letter. A shift does not change the IC,
+so every group looks like English. If L is wrong, the groups mix different shifts and look random.</p>
+<p>A multiple of the real length (6 when the key has 3 letters) also gives English-looking groups, and with small groups it can even
+score a little higher by luck. So my <code>find_vigenere_key_length</code> takes the <em>smallest</em> length whose average IC is at
+least 90% of the best one.</p>
+<h2>🐈 Step 2: the key letters</h2>
+<p>Each group is now just a Caesar cipher. <code>find_vigenere_key</code> tries all 26 shifts for every group and compares the letter
+counts with English using the chi-squared statistic, &Sigma; (observed &minus; expected)<sup>2</sup> / expected. The shift with the
+smallest value gives the key letter.</p>
+<p>The attack needs a few hundred letters of normal English, otherwise the statistics are too noisy. The default ciphertext below was
+made with the key KEY.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: Vigenere attack">
+<p class="runner-note">This runs <code>vigenere_attack</code>, <code>find_vigenere_key_length</code> and <code>find_vigenere_key</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Ciphertext<textarea name="ciphertext" rows="5" spellcheck="false">MVWZXMQVYZLWSWRRINBEADMAOSDCIAEVCMSKWYLSGYDMMXMLDLCZVCCILMIMPXFSVBZEPDMCCMRGEQEWCNPMXKZOJMBIAYQNEXCBWCHMQDIBKRBDLCYPBMMNRIPCEPOWRSPJKRGMIUKCRYPCKVLDLCSHCKWYQSMNERDEAUEJGEWCWRKVRCFWVSMUMLQJMBTYDXCBRQDLYDXFOGGZLCBJYSPCNXMRMBOWSMLYCXFOAYIWMWIJOXROVQKVCEWCNQSMLKYVCYJRORRRELYXFOVQSRMBHGXEPIILQPGCL</textarea></label>
+<label class="field narrow">Longest key length to try<input name="max_length" type="text" inputmode="numeric" value="10" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="attack">Find the key</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="attack">
+ciphertext = clean_text(inputs["ciphertext"])
+max_length = int(inputs["max_length"])
+if len(ciphertext) < 2:
+    print("Paste a ciphertext first.")
+elif max_length < 1 or max_length > 40:
+    print("Use a longest key length between 1 and 40.")
+else:
+    print("Average index of coincidence for each key length")
+    print("(English is about 0.066, random letters about 0.038):")
+    print()
+    for length in range(1, max_length + 1):
+        total = 0
+        groups = 0
+        for start in range(length):
+            group = ciphertext[start::length]
+            if len(group) >= 2:
+                total = total + index_of_coincidence(group)
+                groups = groups + 1
+        if groups > 0:
+            ic = total / groups
+            print(f"{length:3d}   {ic:.4f}   " + "█" * round(ic * 400))
+    key_length, key, plaintext = vigenere_attack(ciphertext, max_length)
+    print()
+    print("Key length:", key_length)
+    print("Key:       ", key)
+    print("Plaintext: ", plaintext)
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="index_of_coincidence,find_vigenere_key_length,find_vigenere_key,vigenere_attack"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="classical.html">&larr; Classical Cryptosystems</a>
+        <a class="button" href="adfgx.html">Next: ADFGX Cipher &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

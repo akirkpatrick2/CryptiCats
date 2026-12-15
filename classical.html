@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Classical Cryptosystems | CryptiCats</title>
+    <meta name="description" content="Affine and Vigenere ciphers, frequency analysis, attacks, ADFGX and a one-time pad with an LFSR, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html" aria-current="page">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <h1>🔐 Classical Cryptosystems</h1>
+
+<p>
+        Classical cryptosystems hide information by
+        changing or rearranging letters in a message.
+    </p>
+<p>They are easy to break today, but they already have the two building blocks that every modern block cipher still uses, substitution and transposition, and the attack that breaks most of them: counting letters.</p>
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>🐱 Affine Cipher</h3>
+
+            <p>
+                Encrypt letters using multiplication,
+                addition, and modular arithmetic.
+            </p>
+
+            <a class="button" href="affine.html">
+                Learn Affine
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🔑 Vigen&egrave;re Cipher</h3>
+
+            <p>
+                Encrypt a message using a repeating
+                keyword.
+            </p>
+
+            <a class="button" href="vigenere.html">
+                Learn Vigen&egrave;re
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>📊 Frequency Analysis</h3>
+
+            <p>
+                Count characters to help analyze
+                encrypted messages.
+            </p>
+
+            <a class="button" href="frequency.html">
+                Learn Frequency Analysis
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🔎 Affine Attack</h3>
+
+            <p>
+                Try possible Affine keys to recover
+                plaintext.
+            </p>
+
+            <a class="button" href="affine-attack.html">
+                Learn Affine Attack
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🔎 Vigen&egrave;re Attack</h3>
+
+            <p>
+                Use letter patterns and frequency
+                analysis to attack Vigen&egrave;re.
+            </p>
+
+            <a class="button" href="vigenere-attack.html">
+                Learn Vigen&egrave;re Attack
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🐾 ADFGX Cipher</h3>
+
+            <p>
+                Combine substitution and
+                transposition.
+            </p>
+
+            <a class="button" href="adfgx.html">
+                Learn ADFGX
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🧶 One-Time Pad / LFSR</h3>
+
+            <p>
+                Generate bits and use XOR to
+                encrypt a message.
+            </p>
+
+            <a class="button" href="otp.html">
+                Learn One-Time Pad
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="pager">
+        <a class="button" href="index.html">&larr; Home</a>
+        <a class="button" href="number-theory.html">Next: Basic Number Theory &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

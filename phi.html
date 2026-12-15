@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Euler's Phi Function | CryptiCats</title>
+    <meta name="description" content="Euler&#x27;s Phi Function: explanation and runnable Python example. My cryptomath library: gcd, extended Euclid, modular inverses, Euler&#x27;s phi, primitive roots, fast powers and the Chinese remainder theorem.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html" aria-current="page">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="number-theory.html">🧮 Basic Number Theory</a></p>
+
+    <h1>🧮 Euler's Phi Function</h1>
+
+<h2>🐾 What is it?</h2>
+<p>&phi;(n) counts the numbers from 1 to n that have no common factor with n. For a prime p every number from 1 to p &minus; 1 counts,
+so &phi;(p) = p &minus; 1. In general</p>
+<span class="math">&phi;(n) = n &middot; &Pi; (1 &minus; 1/p) over the primes p that divide n</span>
+<p>For example &phi;(36) = 36 &middot; (1 &minus; 1/2)(1 &minus; 1/3) = 12. My <code>euler_phi</code> finds the primes with
+<code>distinct_prime_factors</code>, which uses trial division, so it is meant for n up to about 10<sup>12</sup>.</p>
+<p>Two theorems make &phi; important:</p>
+<ul>
+<li><strong>Fermat's little theorem:</strong> if p is prime and p does not divide a, then a<sup>p&minus;1</sup> &equiv; 1 (mod p).</li>
+<li><strong>Euler's theorem:</strong> if gcd(a, n) = 1, then a<sup>&phi;(n)</sup> &equiv; 1 (mod n). Fermat's theorem is the case n = p.</li>
+</ul>
+<p>The reason is that multiplying all numbers coprime to n by a only shuffles them around mod n, so their product does not change,
+and that only works if a<sup>&phi;(n)</sup> &equiv; 1. Fermat's theorem is the base of the Fermat primality test and of Pollard's
+p &minus; 1 method, and Euler's theorem is why RSA decryption works.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: Euler&#x27;s phi function">
+<p class="runner-note">This runs <code>euler_phi</code> and <code>distinct_prime_factors</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field narrow">n<input name="n" type="text" inputmode="numeric" value="36" spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">a<input name="a" type="text" inputmode="numeric" value="5" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Calculate</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+n = int(inputs["n"])
+a = int(inputs["a"])
+if n < 1 or n > 10 ** 12:
+    print("Please use n between 1 and 10^12 here.")
+else:
+    primes = distinct_prime_factors(n)
+    phi = euler_phi(n)
+    print(f"Primes that divide {n}: {primes}")
+    print(f"phi({n}) = {phi}")
+    print()
+    if gcd(a, n) == 1:
+        print(f"Euler's theorem: {a}^{phi} mod {n} = {fast_power(a, phi, n)}")
+    else:
+        print(f"gcd({a}, {n}) = {gcd(a, n)}, so Euler's theorem does not apply to a = {a}.")
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="euler_phi,distinct_prime_factors"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="number-theory.html">&larr; Basic Number Theory</a>
+        <a class="button" href="primitive-root.html">Next: Primitive Roots &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

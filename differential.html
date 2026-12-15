@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Differential Cryptanalysis | CryptiCats</title>
+    <meta name="description" content="Differential Cryptanalysis: explanation and runnable Python example. Simplified DES with four rounds, differential cryptanalysis of three rounds, GF(2^8) and AES-128, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html" aria-current="page">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="des.html">🔒 DES &amp; AES</a></p>
+
+    <h1>🔎 Differential Cryptanalysis</h1>
+
+<h2>🐾 What is it?</h2>
+<p>Differential cryptanalysis (Biham and Shamir, around 1990) does not look at single plaintexts but at pairs of them, and at how the
+difference between the two travels through the cipher. Here a difference is an XOR. The key gets XORed into both inputs in the same way,
+so it cancels out:</p>
+<span class="math">(E(R) &oplus; K) &oplus; (E(R*) &oplus; K) = E(R) &oplus; E(R*)</span>
+<p>So the difference that goes into the S-boxes does not depend on the key, but which outputs come out does, and that leaks
+information about the key.</p>
+<h2>🧶 The attack</h2>
+<p>This is a chosen plaintext attack: the attacker can pick plaintexts and get their ciphertexts. We pick pairs L<sub>0</sub>R<sub>0</sub>
+and L<sub>0</sub>*R<sub>0</sub>* that have the same right half, R<sub>0</sub> = R<sub>0</sub>*. Writing out three rounds gives</p>
+<span class="math">R<sub>3</sub> = L<sub>2</sub> &oplus; f(R<sub>2</sub>, K<sub>3</sub>) = L<sub>0</sub> &oplus; f(R<sub>0</sub>, K<sub>1</sub>) &oplus; f(R<sub>2</sub>, K<sub>3</sub>)</span>
+<p>For both plaintexts f(R<sub>0</sub>, K<sub>1</sub>) is the same (same R<sub>0</sub>, same K<sub>1</sub>), so when we XOR the two
+equations the first round disappears:</p>
+<span class="math">R<sub>3</sub> &oplus; R<sub>3</sub>* &oplus; L<sub>0</sub> &oplus; L<sub>0</sub>* = f(R<sub>2</sub>, K<sub>3</sub>) &oplus; f(R<sub>2</sub>*, K<sub>3</sub>)</span>
+<p>Everything on the left is known. On the right, R<sub>2</sub> = L<sub>3</sub> is simply the left half of the ciphertext, so we know
+both inputs of f too. Only K<sub>3</sub> is unknown.</p>
+<p>Then each S-box is attacked on its own. For S1 we try all 16 possible values for the first 4 bits of K<sub>3</sub>: XOR the guess
+with the first 4 bits of E(L<sub>3</sub>) and of E(L<sub>3</sub>*), put both through S1, and keep the guess if the XOR of the two
+outputs equals the first 3 bits of the known difference. S2 works the same with the last 4 bits. A wrong guess can fit one pair by
+luck, but not many pairs in a row, so we keep only the guesses that fit every pair.</p>
+<p>K<sub>3</sub> contains 8 of the 9 key bits (k<sub>3</sub> &hellip; k<sub>9</sub> k<sub>1</sub>). The missing bit k<sub>2</sub>
+can only be 0 or 1, so <code>sdes_differential_attack</code> tries both and keeps the key that encrypts all the pairs correctly.
+In my tests two pairs were nearly always enough. The box makes random pairs with the same right half, encrypts them with a secret
+key that the attack never sees, and shows how fast the possible values for K<sub>3</sub> shrink.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: differential cryptanalysis">
+<p class="runner-note">This runs <code>sdes_k3_candidates</code> and <code>sdes_differential_attack</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field">Secret key<small> (9 bits)</small><input name="key" type="text" value="110010101" spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">Number of pairs<input name="pairs" type="text" inputmode="numeric" value="4" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Run the attack</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+secret_key = inputs["key"].replace(" ", "")
+number_of_pairs = int(inputs["pairs"])
+if not is_bit_string(secret_key, 9):
+    print("The secret key has to be 9 bits (only 0 and 1).")
+elif number_of_pairs < 1 or number_of_pairs > 20:
+    print("Use between 1 and 20 pairs.")
+else:
+    def random_bits(length):
+        bits = ""
+        for i in range(length):
+            bits += random.choice("01")
+        return bits
+
+    pairs = []
+    for i in range(number_of_pairs):
+        right = random_bits(6)
+        left1 = random_bits(6)
+        left2 = random_bits(6)
+        while left2 == left1:
+            left2 = random_bits(6)
+        p1 = left1 + right
+        p2 = left2 + right
+        pairs.append([p1, sdes_encode(p1, secret_key, 3), p2, sdes_encode(p2, secret_key, 3)])
+
+    print("Chosen pairs (same right half) and their ciphertexts after 3 rounds:")
+    for p1, c1, p2, c2 in pairs:
+        print(f"  {p1} -> {c1}     {p2} -> {c2}")
+    print()
+    for count in range(1, number_of_pairs + 1):
+        left = len(sdes_k3_candidates(pairs[:count]))
+        print(f"After {count} pair(s): {left} of the 256 values are still possible for K3")
+    print()
+    print("Real K3:        ", sdes_round_keys(secret_key, 3)[2])
+    print("Keys that fit:  ", sdes_differential_attack(pairs))
+    print("Real secret key:", secret_key)
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="sdes_k3_candidates,sdes_differential_attack"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="des.html">&larr; DES &amp; AES</a>
+        <a class="button" href="gf256.html">Next: The Field GF(2<sup>8</sup>) &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

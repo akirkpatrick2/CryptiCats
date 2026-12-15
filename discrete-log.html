@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diffie-Hellman & ElGamal | CryptiCats</title>
+    <meta name="description" content="Discrete logarithms, primitive roots, Diffie-Hellman key exchange, baby-step giant-step and ElGamal encryption, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html" aria-current="page">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <h1>🤝 Diffie&ndash;Hellman &amp; ElGamal</h1>
+
+    <p>My two chosen topics. Both are built on the discrete logarithm problem, the second big “easy one way, hard the other way” problem of public key cryptography after factoring.</p>
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>🐈 Discrete Logarithms</h3>
+
+            <p>
+                The one-way problem behind both topics, and primitive roots.
+            </p>
+
+            <a class="button" href="discrete-logarithms.html">
+                Learn Discrete Logs
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🤝 Diffie&ndash;Hellman</h3>
+
+            <p>
+                Agree on a secret key while everybody listens.
+            </p>
+
+            <a class="button" href="diffie-hellman.html">
+                Learn Diffie&ndash;Hellman
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🔎 Baby-step Giant-step</h3>
+
+            <p>
+                Solve discrete logarithms in about &radic;p steps.
+            </p>
+
+            <a class="button" href="baby-step-giant-step.html">
+                Learn the Attack
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>✉️ ElGamal</h3>
+
+            <p>
+                Public key encryption built on discrete logarithms.
+            </p>
+
+            <a class="button" href="elgamal.html">
+                Learn ElGamal
+            </a>
+
+        </div>
+
+    </div>
+
+    <h2>🐾 Why I picked these two topics</h2>
+<p>I picked Diffie&ndash;Hellman because it solves the problem that all the ciphers before it have: how do two people get the same
+secret key in the first place? And I picked ElGamal because it turns the same idea into encryption, which made it interesting to
+compare with RSA. Both use the same tools from my number theory page, fast powers and modular inverses, but RSA is safe because
+factoring is hard and ElGamal is safe because discrete logarithms are hard. Seeing baby-step giant-step break a small key in a
+fraction of a second also made it clear to me why the size of the prime matters so much.</p>
+
+    <div class="pager">
+        <a class="button" href="rsa.html">&larr; RSA</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Basic Number Theory | CryptiCats</title>
+    <meta name="description" content="My cryptomath library: gcd, extended Euclid, modular inverses, Euler&#x27;s phi, primitive roots, fast powers and the Chinese remainder theorem.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html" aria-current="page">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <h1>🧮 Basic Number Theory</h1>
+
+    <p>This is my small cryptomath library. Every cipher on the other pages is built from these tools, so this page explains them first.</p>
+<h2>🧮 Working mod n</h2>
+<p>Almost all of cryptography is arithmetic with remainders. We write a &equiv; b (mod n) when a and b have the same remainder after
+dividing by n, which is the same as saying that n divides a &minus; b. For example 17 &equiv; 5 (mod 12), which is why 17:00 is 5
+o'clock. You can add, subtract and multiply and reduce mod n whenever you like, the result stays the same. Dividing is the tricky
+part: it needs an inverse, and that needs the gcd.</p>
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>🐾 GCD &amp; Extended Euclid</h3>
+
+            <p>
+                Find the greatest common divisor and solve ax + by = c.
+            </p>
+
+            <a class="button" href="gcd.html">
+                Learn GCD
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🔑 Modular Inverse</h3>
+
+            <p>
+                Find the number that undoes a multiplication mod n.
+            </p>
+
+            <a class="button" href="inverse.html">
+                Learn Inverses
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🧮 Euler's Phi Function</h3>
+
+            <p>
+                Count the numbers coprime to n, with Fermat's and Euler's theorems.
+            </p>
+
+            <a class="button" href="phi.html">
+                Learn Euler's Phi
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🐈 Primitive Roots</h3>
+
+            <p>
+                Check if the powers of a number reach everything mod n.
+            </p>
+
+            <a class="button" href="primitive-root.html">
+                Learn Primitive Roots
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>⚡ Fast Powers</h3>
+
+            <p>
+                Compute huge powers mod n with square and multiply.
+            </p>
+
+            <a class="button" href="fast-power.html">
+                Learn Fast Powers
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🧶 Chinese Remainder Theorem</h3>
+
+            <p>
+                Solve several remainder equations at once.
+            </p>
+
+            <a class="button" href="crt.html">
+                Learn the CRT
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="pager">
+        <a class="button" href="classical.html">&larr; Classical Cryptosystems</a>
+        <a class="button" href="des.html">Next: DES &amp; AES &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

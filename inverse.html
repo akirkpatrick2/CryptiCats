@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modular Inverse | CryptiCats</title>
+    <meta name="description" content="Modular Inverse: explanation and runnable Python example. My cryptomath library: gcd, extended Euclid, modular inverses, Euler&#x27;s phi, primitive roots, fast powers and the Chinese remainder theorem.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html" aria-current="page">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="number-theory.html">🧮 Basic Number Theory</a></p>
+
+    <h1>🔑 Modular Inverse</h1>
+
+<h2>🐾 What is it?</h2>
+<p>The inverse of a mod n is the number x with a&middot;x &equiv; 1 (mod n). It is what we need to "divide by a" mod n, for example
+to decrypt the affine cipher. Extended Euclid gives it directly: if gcd(a, n) = 1 then a&middot;x + n&middot;y = 1, and mod n the
+n&middot;y part disappears, so a&middot;x &equiv; 1. If gcd(a, n) &ne; 1 there is no inverse at all, and
+<code>findModInverse</code> returns <code>None</code>.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: modular inverse">
+<p class="runner-note">This runs <code>findModInverse</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field narrow">a<input name="a" type="text" inputmode="numeric" value="7" spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">n<input name="n" type="text" inputmode="numeric" value="40" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Find the inverse</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+a = int(inputs["a"])
+n = int(inputs["n"])
+if n < 2:
+    print("n has to be at least 2.")
+else:
+    inverse = findModInverse(a, n)
+    if inverse is None:
+        print(f"{a} has no inverse mod {n}, because gcd({a}, {n}) = {gcd(a % n, n)}.")
+    else:
+        print(f"The inverse of {a} mod {n} is {inverse}.")
+        print(f"Check: {a} · {inverse} = {a * inverse} ≡ {(a * inverse) % n} (mod {n})")
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="extendedgcd,findModInverse"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="number-theory.html">&larr; Basic Number Theory</a>
+        <a class="button" href="phi.html">Next: Euler's Phi Function &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

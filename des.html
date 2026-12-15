@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DES & AES | CryptiCats</title>
+    <meta name="description" content="Simplified DES with four rounds, differential cryptanalysis of three rounds, GF(2^8) and AES-128, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html" aria-current="page">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <h1>🔒 DES &amp; AES</h1>
+
+    <p>Block ciphers encrypt a fixed-size block of bits with a secret key that both sides share. This page has the small DES from our book, a real attack on it, and AES, the block cipher that is used everywhere today.</p>
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>🔐 Simplified DES</h3>
+
+            <p>
+                A small 12-bit version of DES with four rounds and two S-boxes.
+            </p>
+
+            <a class="button" href="sdes.html">
+                Learn S-DES
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🔎 Differential Cryptanalysis</h3>
+
+            <p>
+                Find the key of three-round S-DES from chosen plaintext pairs.
+            </p>
+
+            <a class="button" href="differential.html">
+                Learn the Attack
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🧶 The Field GF(2<sup>8</sup>)</h3>
+
+            <p>
+                Add and multiply bytes the way AES does.
+            </p>
+
+            <a class="button" href="gf256.html">
+                Learn GF(2<sup>8</sup>)
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🛡️ AES-128</h3>
+
+            <p>
+                The block cipher that is used everywhere today.
+            </p>
+
+            <a class="button" href="aes.html">
+                Learn AES
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="pager">
+        <a class="button" href="number-theory.html">&larr; Basic Number Theory</a>
+        <a class="button" href="rsa.html">Next: RSA &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vigenere Cipher | CryptiCats</title>
+    <meta name="description" content="Vigenere Cipher: explanation and runnable Python example. Affine and Vigenere ciphers, frequency analysis, attacks, ADFGX and a one-time pad with an LFSR, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html" aria-current="page">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="classical.html">🔐 Classical Cryptosystems</a></p>
+
+    <h1>🔑 Vigen&egrave;re Cipher</h1>
+
+<h2>🐾 What is it?</h2>
+<p>The Vigen&egrave;re cipher uses a keyword instead of a single shift. The key is written again and again under the message,
+and every letter of the message is shifted by the key letter under it (A shifts by 0, B by 1, and so on). With the key KEY the
+first letter is shifted by 10, the second by 4, the third by 24, and then it starts over:</p>
+<span class="math">c<sub>i</sub> = m<sub>i</sub> + k<sub>i mod L</sub> (mod 26)</span>
+<p>where L is the length of the key. Decrypting is the same with a minus.</p>
+<p>The big difference to the affine cipher is that the same plaintext letter turns into different ciphertext letters depending on
+where it is. That hides the letter frequencies much better, and for about 300 years the cipher had a reputation of being
+unbreakable. The weakness is that the key repeats: every L-th letter is shifted by the same amount. The attack below uses exactly
+that.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: Vigenere cipher">
+<p class="runner-note">This runs <code>vigenere_encode</code> and <code>vigenere_decode</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Text<textarea name="text" rows="2" spellcheck="false">Cats sleep all day</textarea></label>
+<label class="field narrow">Key<input name="key" type="text" value="PURR" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="encode">Encrypt</button><button type="button" data-action="decode" class="secondary">Decrypt</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="encode">
+text = inputs["text"]
+key = clean_text(inputs["key"])
+ok = True
+if key == "":
+    print("The key needs at least one letter.")
+    ok = False
+elif clean_text(text) == "":
+    print("Type some letters first.")
+    ok = False
+
+if ok:
+    plain = clean_text(text)
+    encrypted = vigenere_encode(text, key)
+    print("Plaintext:", plain)
+    print("Key:      ", (key * len(plain))[:len(plain)])
+    print("Encrypted:", encrypted)
+    new_inputs["text"] = encrypted
+    print()
+    print("The ciphertext is now in the text box, press Decrypt to turn it back.")
+</script>
+<script type="text/python" data-action="decode">
+text = inputs["text"]
+key = clean_text(inputs["key"])
+ok = True
+if key == "":
+    print("The key needs at least one letter.")
+    ok = False
+elif clean_text(text) == "":
+    print("Type some letters first.")
+    ok = False
+
+if ok:
+    cipher = clean_text(text)
+    print("Ciphertext:", cipher)
+    print("Key:       ", (key * len(cipher))[:len(cipher)])
+    decrypted = vigenere_decode(text, key)
+    print("Decrypted: ", decrypted)
+    new_inputs["text"] = decrypted
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="vigenere_encode,vigenere_decode"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="classical.html">&larr; Classical Cryptosystems</a>
+        <a class="button" href="frequency.html">Next: Frequency Analysis &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

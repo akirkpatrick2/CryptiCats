@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Affine Attack | CryptiCats</title>
+    <meta name="description" content="Affine Attack: explanation and runnable Python example. Affine and Vigenere ciphers, frequency analysis, attacks, ADFGX and a one-time pad with an LFSR, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html" aria-current="page">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="classical.html">🔐 Classical Cryptosystems</a></p>
+
+    <h1>🔎 Affine Attack</h1>
+
+<h2>🐾 What is it?</h2>
+<p>With only 312 keys a computer can just try all of them. The interesting part is deciding which of the 312 "plaintexts" is the
+right one without a person reading them all. My <code>affine_attack</code> gives every candidate a score. For the 11 most common
+English letters (E, T, A, O, I, N, S, H, R, D and L) it compares how often the letter appears in the candidate, in percent, with how
+often it appears in normal English. The differences are squared and added up:</p>
+<span class="math">score = &Sigma; (percent in candidate &minus; percent in English)<sup>2</sup></span>
+<p>Real English gets a small score and gibberish a large one, so the key with the smallest score wins. This needs enough text: with
+only a few words the counts are too random and a wrong key can win by luck. Paste any affine ciphertext into the box. The default
+one was made with &alpha; = 11 and &beta; = 19.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: affine attack">
+<p class="runner-note">This runs <code>affine_attack</code> and <code>affine_score_text</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Ciphertext<textarea name="ciphertext" rows="3" spellcheck="false">WYLNFLGPXTGTKXJDJBRYZJELPTFJLUSLKLUULYJRWLGHKDJSTYLGRUFJLALNFTKKXRWULGJRTJDVCKLJFEJUDUFUDRGKLTQLJTWDGHLYCYDGUDGUSLPDCSLYULMUUSTUTCTUDLGUTUUTPZLYPTGYLTA</textarea></label>
+<div class="lab-buttons"><button type="button" data-action="attack">Try all 312 keys</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="attack">
+ciphertext = clean_text(inputs["ciphertext"])
+if ciphertext == "":
+    print("Paste a ciphertext first.")
+else:
+    results = []
+    for a in range(26):
+        if gcd(a, 26) != 1:
+            continue
+        for b in range(26):
+            plaintext = affine_decode(ciphertext, a, b)
+            results.append((affine_score_text(plaintext), a, b, plaintext))
+    results.sort()
+    print("Tried", len(results), "keys. The five best scores (smaller means more like English):")
+    print()
+    for score, a, b, plaintext in results[:5]:
+        print(f"a = {a:2d}, b = {b:2d}   score {score:7.1f}   {plaintext[:36]}")
+    print()
+    a, b, plaintext = affine_attack(ciphertext)
+    print("affine_attack picks a =", a, "and b =", b)
+    print(plaintext)
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="affine_attack,affine_score_text"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="classical.html">&larr; Classical Cryptosystems</a>
+        <a class="button" href="vigenere-attack.html">Next: Vigen&egrave;re Attack &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

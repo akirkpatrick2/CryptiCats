@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Primitive Roots | CryptiCats</title>
+    <meta name="description" content="Primitive Roots: explanation and runnable Python example. My cryptomath library: gcd, extended Euclid, modular inverses, Euler&#x27;s phi, primitive roots, fast powers and the Chinese remainder theorem.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html" aria-current="page">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="number-theory.html">🧮 Basic Number Theory</a></p>
+
+    <h1>🐈 Primitive Roots</h1>
+
+<h2>🐾 What is it?</h2>
+<p>The <em>order</em> of a mod n is the smallest k &gt; 0 with a<sup>k</sup> &equiv; 1 (mod n). By Euler's theorem the order is at
+most &phi;(n), and it always divides &phi;(n). If the order is exactly &phi;(n), then a is a <em>primitive root</em> mod n: its powers
+a, a<sup>2</sup>, a<sup>3</sup>, &hellip; run through every number that is coprime to n before they come back to 1. Every prime has
+primitive roots, and Diffie&ndash;Hellman and ElGamal on the <a href="discrete-log.html">last page</a> are built on them. Some
+composite numbers have primitive roots too (like 9), and some do not (like 8).</p>
+<p><code>is_primitive_root(a, n)</code> multiplies by a until it gets back to 1 and checks that this took exactly &phi;(n) steps.
+(My first version compared with n &minus; 1, which is only right when n is prime. It said 2 is not a primitive root mod 9, which is
+wrong, so I fixed it to use &phi;(n).)</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: primitive roots">
+<p class="runner-note">This runs <code>is_primitive_root</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field narrow">a<input name="a" type="text" inputmode="numeric" value="3" spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">n<input name="n" type="text" inputmode="numeric" value="7" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="run">Check</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="run">
+a = int(inputs["a"])
+n = int(inputs["n"])
+if n < 2 or n > 100000:
+    print("Please use n between 2 and 100000 here.")
+else:
+    phi = euler_phi(n)
+    print(f"phi({n}) = {phi}")
+    if gcd(a, n) != 1:
+        print(f"gcd({a}, {n}) = {gcd(a, n)}, so {a} can not be a primitive root mod {n}.")
+    else:
+        powers = []
+        value = 1
+        order = 0
+        for k in range(1, phi + 1):
+            value = (value * a) % n
+            powers.append(value)
+            if value == 1:
+                order = k
+                break
+        shown = []
+        for power in powers[:40]:
+            shown.append(str(power))
+        ending = " ..." if len(powers) > 40 else ""
+        print(f"Powers of {a} mod {n}: " + ", ".join(shown) + ending)
+        print(f"The order of {a} mod {n} is {order}.")
+        print()
+        if is_primitive_root(a, n):
+            print(f"{a} is a primitive root mod {n}: its powers reach all {phi} numbers coprime to {n}.")
+        else:
+            print(f"{a} is not a primitive root mod {n}, the order would have to be {phi}.")
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="is_primitive_root,euler_phi"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="number-theory.html">&larr; Basic Number Theory</a>
+        <a class="button" href="fast-power.html">Next: Fast Powers &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

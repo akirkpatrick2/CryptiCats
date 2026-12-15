@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simplified DES | CryptiCats</title>
+    <meta name="description" content="Simplified DES: explanation and runnable Python example. Simplified DES with four rounds, differential cryptanalysis of three rounds, GF(2^8) and AES-128, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html" aria-current="page">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="des.html">🔒 DES &amp; AES</a></p>
+
+    <h1>🔐 Simplified DES</h1>
+
+<h2>🐾 What is it?</h2>
+<p>DES (the Data Encryption Standard) was the official US block cipher from 1977 until AES replaced it. A block cipher encrypts a
+block of a fixed size with a secret key that both sides share. Real DES has 64-bit blocks, a 56-bit key, 16 rounds and eight S-boxes,
+which is too big to follow by hand. Our book (Section 7.2) has a small version with the same structure: a 12-bit block, a 9-bit
+key and two S-boxes. I use four rounds.</p>
+
+<h2>🧶 One round</h2>
+<p>The 12 bits are split into a left half L and a right half R with 6 bits each. One round turns L<sub>i&minus;1</sub>R<sub>i&minus;1</sub>
+into L<sub>i</sub>R<sub>i</sub>:</p>
+<span class="math">L<sub>i</sub> = R<sub>i&minus;1</sub>&nbsp;&nbsp;&nbsp;&nbsp;R<sub>i</sub> = L<sub>i&minus;1</sub> &oplus; f(R<sub>i&minus;1</sub>, K<sub>i</sub>)</span>
+<figure><svg viewBox="0 0 520 320" role="img" aria-labelledby="feistel-title"><title id="feistel-title">One round of simplified DES: the right half goes through f with the round key, is XORed into the left half, and the two halves swap.</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#252525"/></marker></defs><g font-family="Arial, sans-serif" font-size="18" fill="#252525"><rect x="60" y="16" width="140" height="44" rx="6" fill="#ffffff" stroke="#252525" stroke-width="2"/><text x="130" y="44" text-anchor="middle">L<tspan font-size="13" dy="5">i-1</tspan></text><rect x="320" y="16" width="140" height="44" rx="6" fill="#ffffff" stroke="#252525" stroke-width="2"/><text x="390" y="44" text-anchor="middle">R<tspan font-size="13" dy="5">i-1</tspan></text><line x1="130" y1="60" x2="130" y2="123" stroke="#252525" stroke-width="2" marker-end="url(#arrow)"/><circle cx="130" cy="140" r="16" fill="#ffffff" stroke="#252525" stroke-width="2"/><line x1="114" y1="140" x2="146" y2="140" stroke="#252525" stroke-width="2"/><line x1="130" y1="124" x2="130" y2="156" stroke="#252525" stroke-width="2"/><line x1="390" y1="60" x2="390" y2="205" stroke="#252525" stroke-width="2"/><line x1="390" y1="140" x2="333" y2="140" stroke="#252525" stroke-width="2" marker-end="url(#arrow)"/><rect x="220" y="118" width="110" height="44" rx="6" fill="#f5e5df" stroke="#c86f66" stroke-width="2"/><text x="275" y="146" text-anchor="middle" font-weight="700">f</text><text x="275" y="88" text-anchor="middle">K<tspan font-size="13" dy="5">i</tspan></text><line x1="275" y1="96" x2="275" y2="115" stroke="#252525" stroke-width="2" marker-end="url(#arrow)"/><line x1="220" y1="140" x2="149" y2="140" stroke="#252525" stroke-width="2" marker-end="url(#arrow)"/><line x1="130" y1="156" x2="130" y2="205" stroke="#252525" stroke-width="2"/><line x1="130" y1="205" x2="388" y2="268" stroke="#252525" stroke-width="2" marker-end="url(#arrow)"/><line x1="390" y1="205" x2="132" y2="268" stroke="#252525" stroke-width="2" marker-end="url(#arrow)"/><rect x="60" y="270" width="140" height="44" rx="6" fill="#ffffff" stroke="#252525" stroke-width="2"/><text x="130" y="298" text-anchor="middle">L<tspan font-size="13" dy="5">i</tspan><tspan dy="-5"> = R</tspan><tspan font-size="13" dy="5">i-1</tspan></text><rect x="320" y="270" width="140" height="44" rx="6" fill="#ffffff" stroke="#252525" stroke-width="2"/><text x="390" y="298" text-anchor="middle">R<tspan font-size="13" dy="5">i</tspan></text></g></svg>
+<figcaption>One round. The right half goes through f together with the round key K<sub>i</sub>, the result is XORed into the left
+half, and the halves swap places. After the last round the ciphertext is L<sub>4</sub>R<sub>4</sub>.</figcaption>
+</figure>
+<p>This shape is called a Feistel network, and its big advantage is that f never has to be undone. If you know L<sub>i</sub> and
+R<sub>i</sub>, you get R<sub>i&minus;1</sub> = L<sub>i</sub> back right away, and then
+L<sub>i&minus;1</sub> = R<sub>i</sub> &oplus; f(L<sub>i</sub>, K<sub>i</sub>). So decryption runs the rounds backwards with the round
+keys in reverse order, and f can be any function at all.</p>
+
+<h2>🐈 The function f</h2>
+<p>f takes the 6-bit right half and the 8-bit round key and gives back 6 bits:</p>
+<ol>
+<li>Expand the 6 bits to 8 bits with E(x<sub>1</sub>x<sub>2</sub>x<sub>3</sub>x<sub>4</sub>x<sub>5</sub>x<sub>6</sub>) =
+x<sub>1</sub>x<sub>2</sub>x<sub>4</sub>x<sub>3</sub>x<sub>4</sub>x<sub>3</sub>x<sub>5</sub>x<sub>6</sub>. Bits 3 and 4 are used twice.</li>
+<li>XOR the 8 bits with the round key K<sub>i</sub>.</li>
+<li>Send the first 4 bits into S-box S1 and the last 4 bits into S2. In each S-box the first bit picks the row and the other three
+bits pick the column, and the S-box gives 3 bits back.</li>
+<li>Put the two 3-bit outputs together: that is the 6-bit output of f.</li>
+</ol>
+<div class="table-wrap"><table><caption class="visually-hidden">S1</caption><tr><th>S1</th><th class="mono">000</th><th class="mono">001</th><th class="mono">010</th><th class="mono">011</th><th class="mono">100</th><th class="mono">101</th><th class="mono">110</th><th class="mono">111</th></tr><tr><th class="mono">0</th><td class="mono">101</td><td class="mono">010</td><td class="mono">001</td><td class="mono">110</td><td class="mono">011</td><td class="mono">100</td><td class="mono">111</td><td class="mono">000</td></tr><tr><th class="mono">1</th><td class="mono">001</td><td class="mono">100</td><td class="mono">110</td><td class="mono">010</td><td class="mono">000</td><td class="mono">111</td><td class="mono">101</td><td class="mono">011</td></tr></table></div><div class="table-wrap"><table><caption class="visually-hidden">S2</caption><tr><th>S2</th><th class="mono">000</th><th class="mono">001</th><th class="mono">010</th><th class="mono">011</th><th class="mono">100</th><th class="mono">101</th><th class="mono">110</th><th class="mono">111</th></tr><tr><th class="mono">0</th><td class="mono">100</td><td class="mono">000</td><td class="mono">110</td><td class="mono">101</td><td class="mono">111</td><td class="mono">001</td><td class="mono">011</td><td class="mono">010</td></tr><tr><th class="mono">1</th><td class="mono">101</td><td class="mono">011</td><td class="mono">000</td><td class="mono">111</td><td class="mono">110</td><td class="mono">010</td><td class="mono">001</td><td class="mono">100</td></tr></table></div>
+<p>The S-boxes are the only part of the cipher that is not linear. Without them, every output bit would just be an XOR of input bits
+and key bits, and the key could be found by solving linear equations.</p>
+
+<h2>🐾 Round keys</h2>
+<p>The round key K<sub>i</sub> is 8 bits of the 9-bit key in a row, starting at bit i and wrapping around at the end. For the key
+010011001 that gives K<sub>1</sub> = 01001100, K<sub>2</sub> = 10011001, K<sub>3</sub> = 00110010 and K<sub>4</sub> = 01100101.</p>
+<p>I checked my code against a worked example: with the key 111010110 the plaintext 101101110101 has to become 100011110001 after four
+rounds, and it does. The box shows every round.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: simplified DES">
+<p class="runner-note">This runs <code>sdes_encode</code> and <code>sdes_decode</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field">Text<small> (12 bits)</small><input name="bits" type="text" value="101101110101" spellcheck="false" autocomplete="off"></label>
+<label class="field">Key<small> (9 bits)</small><input name="key" type="text" value="111010110" spellcheck="false" autocomplete="off"></label>
+<label class="field narrow">Rounds<input name="rounds" type="text" inputmode="numeric" value="4" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="encode">Encrypt</button><button type="button" data-action="decode" class="secondary">Decrypt</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="encode">
+plaintext = inputs["bits"].replace(" ", "")
+key = inputs["key"].replace(" ", "")
+rounds = int(inputs["rounds"])
+ok = True
+if not is_bit_string(plaintext, 12):
+    print("The text has to be 12 bits (only 0 and 1).")
+    ok = False
+elif not is_bit_string(key, 9):
+    print("The key has to be 9 bits (only 0 and 1).")
+    ok = False
+elif rounds < 1 or rounds > 16:
+    print("Use between 1 and 16 rounds.")
+    ok = False
+
+if ok:
+    keys = sdes_round_keys(key, rounds)
+    left = plaintext[:6]
+    right = plaintext[6:]
+    print(f"Start:     L0 = {left}  R0 = {right}")
+    for i in range(rounds):
+        f_output = sdes_f(right, keys[i])
+        new_right = xor_strings(left, f_output)
+        print(f"Round {i + 1}:   K{i + 1} = {keys[i]}  f = {f_output}  L{i + 1} = {right}  R{i + 1} = {new_right}")
+        left = right
+        right = new_right
+    encrypted = sdes_encode(plaintext, key, rounds)
+    print()
+    print("Ciphertext:", encrypted)
+    new_inputs["bits"] = encrypted
+    print()
+    print("The ciphertext is now in the text box, press Decrypt to turn it back.")
+</script>
+<script type="text/python" data-action="decode">
+plaintext = inputs["bits"].replace(" ", "")
+key = inputs["key"].replace(" ", "")
+rounds = int(inputs["rounds"])
+ok = True
+if not is_bit_string(plaintext, 12):
+    print("The text has to be 12 bits (only 0 and 1).")
+    ok = False
+elif not is_bit_string(key, 9):
+    print("The key has to be 9 bits (only 0 and 1).")
+    ok = False
+elif rounds < 1 or rounds > 16:
+    print("Use between 1 and 16 rounds.")
+    ok = False
+
+if ok:
+    print("Round keys:", sdes_round_keys(key, rounds))
+    decrypted = sdes_decode(plaintext, key, rounds)
+    print("Ciphertext:", plaintext)
+    print("Decrypted: ", decrypted)
+    new_inputs["bits"] = decrypted
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="SDES_S1,SDES_S2,is_bit_string,xor_strings,bits_to_number,number_to_bits,sdes_expand,sdes_sbox,sdes_round_keys,sdes_f,sdes_encode,sdes_decode"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="des.html">&larr; DES &amp; AES</a>
+        <a class="button" href="differential.html">Next: Differential Cryptanalysis &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>

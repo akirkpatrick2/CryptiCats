@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ADFGX Cipher | CryptiCats</title>
+    <meta name="description" content="ADFGX Cipher: explanation and runnable Python example. Affine and Vigenere ciphers, frequency analysis, attacks, ADFGX and a one-time pad with an LFSR, with runnable Python.">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+
+<body>
+
+<nav>
+
+    <a class="logo" href="index.html">
+        🐈‍⬛ CryptiCats
+    </a>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="classical.html" aria-current="page">Classical Cryptosystems</a>
+        <a href="number-theory.html">Basic Number Theory</a>
+        <a href="des.html">DES &amp; AES</a>
+        <a href="rsa.html">RSA</a>
+        <a href="discrete-log.html">Diffie&ndash;Hellman &amp; ElGamal</a>
+    </div>
+
+</nav>
+
+
+
+<div class="content">
+
+    <p class="crumbs"><a href="classical.html">🔐 Classical Cryptosystems</a></p>
+
+    <h1>🐾 ADFGX Cipher</h1>
+
+<h2>🐾 What is it?</h2>
+<p>ADFGX was used by the German army in 1918. It combines two different ideas: a substitution and a transposition.</p>
+<h2>🧶 Substitution with a Polybius square</h2>
+<p>A 5 &times; 5 square is filled with the alphabet, starting with the letters of a keyword (I and J share one spot, because 26 letters
+do not fit into 25 cells). The rows and the columns are labeled A, D, F, G and X; these five letters were chosen because they sound
+very different in Morse code. Every letter of the message is replaced by two letters: its row label and its column label. So the
+text gets twice as long, and it only uses the letters A, D, F, G and X.</p>
+<h2>🐈 Columnar transposition</h2>
+<p>Then the letters are written in rows under a second keyword, and the columns are read out in the alphabetical order of the
+keyword letters. This tears the two letters of every pair apart, which is what makes ADFGX much harder to attack than a
+substitution alone: the letter counts of the ciphertext do not belong to whole plaintext letters any more.</p>
+<p>To decrypt, <code>adfgx_undo_transpose</code> first works out how long every column is (if the last row is not full, the first
+columns have one letter more), puts the columns back in their places and reads the rows. Then
+<code>adfgx_defractionate</code> turns every pair back into a letter with the square.</p>
+
+<h2>💻 Try It Yourself!</h2>
+<div class="runner lab" aria-label="Try it: ADFGX cipher">
+<p class="runner-note">This runs <code>adfgx_encode</code> and <code>adfgx_decode</code> from my functions.py right here in your browser. <span id="python-status"></span></p>
+<form class="lab-form">
+<label class="field wide">Text<textarea name="text" rows="2" spellcheck="false">Attack at dawn</textarea></label>
+<label class="field">Square key<small> (J is used as I)</small><input name="square_key" type="text" value="KITTEN" spellcheck="false" autocomplete="off"></label>
+<label class="field">Transposition key<input name="transposition_key" type="text" value="CATS" spellcheck="false" autocomplete="off"></label>
+<div class="lab-buttons"><button type="button" data-action="encode">Encrypt</button><button type="button" data-action="decode" class="secondary">Decrypt</button></div>
+</form>
+<pre class="output" aria-live="polite">Press a button to run the code.</pre>
+<script type="text/python" data-action="encode">
+square_key = clean_text(inputs["square_key"]).replace("J", "I")
+transposition_key = clean_text(inputs["transposition_key"])
+text = inputs["text"]
+ok = True
+if transposition_key == "":
+    print("The transposition key needs at least one letter.")
+    ok = False
+elif clean_text(text) == "":
+    print("Type some letters first.")
+    ok = False
+
+if ok:
+    square = make_adfgx_square(square_key)
+    print("Polybius square:")
+    print()
+    print("     A D F G X")
+    for row in range(5):
+        print("  " + ADFGX[row] + "  " + " ".join(square[5 * row:5 * row + 5]))
+    print()
+    print("After the square:       ", adfgx_fractionate(text, square_key))
+    encrypted = adfgx_encode(text, square_key, transposition_key)
+    print("After the transposition:", encrypted)
+    new_inputs["text"] = encrypted
+    print()
+    print("The ciphertext is now in the text box, press Decrypt to turn it back.")
+</script>
+<script type="text/python" data-action="decode">
+square_key = clean_text(inputs["square_key"]).replace("J", "I")
+transposition_key = clean_text(inputs["transposition_key"])
+text = inputs["text"]
+ok = True
+if transposition_key == "":
+    print("The transposition key needs at least one letter.")
+    ok = False
+elif clean_text(text) == "":
+    print("Type some letters first.")
+    ok = False
+
+if ok:
+    ciphertext = clean_text(text)
+    only_adfgx = True
+    for letter in ciphertext:
+        if letter not in "ADFGX":
+            only_adfgx = False
+    if not only_adfgx or len(ciphertext) % 2 == 1:
+        print("An ADFGX ciphertext only has the letters A, D, F, G and X, and an even number of them.")
+    else:
+        decrypted = adfgx_decode(ciphertext, square_key, transposition_key)
+        print("Decrypted:", decrypted)
+        new_inputs["text"] = decrypted
+</script>
+</div>
+
+<h2>💻 My Python Code</h2>
+<p class="code-note">Click a function to open its code. <strong>Main functions</strong> are the ones you call. <strong>Helper functions</strong> are smaller pieces that the main functions use.</p>
+<div class="source" data-functions="make_adfgx_square,find_adfgx_position,adfgx_fractionate,make_adfgx_column_order,adfgx_transpose,adfgx_undo_transpose,adfgx_defractionate,adfgx_encode,adfgx_decode,ADFGX"><p class="code-loading">Loading the code...</p></div>
+
+    <div class="pager">
+        <a class="button" href="classical.html">&larr; Classical Cryptosystems</a>
+        <a class="button" href="otp.html">Next: One-Time Pad / LFSR &rarr;</a>
+    </div>
+
+</div>
+
+
+<footer>
+    🐾 CryptiCats | CSC 412
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+<script src="static/runner.js" defer></script>
+
+</body>
+
+</html>
