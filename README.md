@@ -3,7 +3,7 @@
 
 **CSC 412 Final Project – Ashleigh Kirkpatrick**
 
-🌐 **Live website:** https://.github.io/crypticats/
+🌐 **Live website:** https://akirkpatrick2.github.io/crypticats/
 
 CryptiCats is my cryptology portfolio. It has:
 
